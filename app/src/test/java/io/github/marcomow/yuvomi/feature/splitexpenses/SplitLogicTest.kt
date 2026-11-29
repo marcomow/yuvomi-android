@@ -60,6 +60,88 @@ class SplitLogicTest {
         assertTrue(SplitFormRules.errors(f, en).isEmpty())
     }
 
+    /** The required fields of `PUT /split-expenses/expenses/{id}` in the OpenAPI snapshot (2.94.0). */
+    private fun requiredOfExpenseEdit(): Set<String> {
+        val spec = ApiJson.parseToJsonElement(java.io.File(System.getProperty("yuvomi.upstreamDir"), "openapi.json").readText()).jsonObject
+        val schema = spec["paths"]!!.jsonObject["/api/v1/split-expenses/expenses/{id}"]!!.jsonObject["put"]!!.jsonObject["requestBody"]!!
+            .jsonObject["content"]!!.jsonObject["application/json"]!!.jsonObject["schema"]!!.jsonObject
+        return schema["required"]!!.jsonArray.map { it.jsonPrimitive.content }.toSet()
+    }
+
+    /**
+     * SPLIT-A2: 2.94.0 takes the whole expense on an edit. An unchanged amount and currency keep
+     * the stored conversion and exchange snapshot; a changed one drops them (`converted_amount:
+     * null`, the converted currency is the currency).
+     */
+    @Test fun `the edit sends the whole expense and keeps the stored conversion`() {
+        val snapshot = ApiJson.parseToJsonElement("""{"rate":"1.08","base":"EUR","quote":"USD"}""").jsonObject
+        val e = Expense(
+            id = 4, title = "Hotel", description = "two nights", amount = "100.00", currency = "EUR", payerId = 1, splitMethod = SplitRules.EXACT,
+            expenseDate = "2026-11-01", convertedAmount = "108.00", convertedAmountMinor = 10800, convertedCurrency = "USD", exchangeSnapshot = snapshot,
+            splits = listOf(ExpenseSplit(1, 5400, "54.00", "USD"), ExpenseSplit(2, 5400, "54.00", "USD")),
+        )
+        val f = ExpenseForm.of(e, "en")
+        val body = SplitFormRules.expenseBody(f, listOf(alex, linda), "en")
+        assertTrue(body.keys.containsAll(requiredOfExpenseEdit()))
+        assertEquals("108.00", body["converted_amount"]!!.jsonPrimitive.content)
+        assertEquals("USD", body["converted_currency"]!!.jsonPrimitive.content)
+        assertEquals(snapshot, body["exchange_snapshot"])
+        assertEquals("two nights", body["description"]!!.jsonPrimitive.content)
+        assertTrue(body["amount"]!!.jsonPrimitive.isString)
+        assertFalse(body.containsKey("attachment_document_ids"))
+        // The same amount typed differently is still unchanged.
+        assertEquals("108.00", SplitFormRules.expenseBody(f.copy(amount = "100"), listOf(alex, linda), "en")["converted_amount"]!!.jsonPrimitive.content)
+        // Exact shares of the kept conversion add up to the converted amount, in its currency.
+        assertEquals("108.00" to "USD", SplitFormRules.splitBasis(f, "en"))
+        assertTrue(SplitFormRules.errors(f, en, e.amount to e.currency).isEmpty())
+
+        val changed = SplitFormRules.expenseBody(f.copy(amount = "120", values = mapOf(1 to "60", 2 to "60")), listOf(alex, linda), "en")
+        assertTrue(changed.keys.containsAll(requiredOfExpenseEdit()))
+        assertEquals(kotlinx.serialization.json.JsonNull, changed["converted_amount"])
+        assertEquals("EUR", changed["converted_currency"]!!.jsonPrimitive.content)
+        assertEquals(kotlinx.serialization.json.JsonNull, changed["exchange_snapshot"])
+        assertEquals("120" to "EUR", SplitFormRules.splitBasis(f.copy(amount = "120"), "en"))
+        val otherCurrency = SplitFormRules.expenseBody(f.copy(currency = "GBP"), listOf(alex, linda), "en")
+        assertEquals("GBP", otherCurrency["converted_currency"]!!.jsonPrimitive.content)
+        assertEquals(kotlinx.serialization.json.JsonNull, otherCurrency["exchange_snapshot"])
+
+        // A new expense carries no conversion either; without a payer the field stays out (null is refused).
+        val fresh = SplitFormRules.expenseBody(ExpenseForm(amount = "10", currency = "EUR", title = "Taxi", date = "2026-11-02", participants = setOf(1)), listOf(alex), "en")
+        assertFalse(fresh.containsKey("payer_id"))
+        assertEquals(kotlinx.serialization.json.JsonNull, fresh["converted_amount"])
+        assertEquals("EUR", fresh["converted_currency"]!!.jsonPrimitive.content)
+    }
+
+    /** Stored answers before 2.94.0: the snapshot as text, the converted amount with the places of `currency`. */
+    @Test fun `stored conversion from older answers`() {
+        assertNull(StoredConversion.snapshot(JsonPrimitive("null")))
+        assertNull(StoredConversion.snapshot(JsonPrimitive(false)))
+        assertNull(StoredConversion.snapshot(null))
+        assertEquals("1.1", StoredConversion.snapshot(JsonPrimitive("""{"rate":"1.1"}"""))!!["rate"]!!.jsonPrimitive.content)
+        val jpy = StoredConversion.of(Expense(id = 1, amount = "10.00", currency = "USD", convertedAmount = "15.00", convertedAmountMinor = 1500, convertedCurrency = "JPY"))
+        assertEquals("1500", jpy.convertedAmount)
+        val huf = StoredConversion.of(Expense(id = 1, amount = "10.00", currency = "EUR", convertedAmount = "3581.47", convertedAmountMinor = 358147, convertedCurrency = "HUF"))
+        assertEquals("3581.47", huf.convertedAmount)
+        val none = StoredConversion.of(Expense(id = 1, amount = "10.00", currency = "EUR"))
+        assertNull(none.convertedAmount)
+        assertFalse(none.converted)
+        val decoded = ApiJson.decodeFromJsonElement(Expense.serializer(), ApiJson.parseToJsonElement(
+            """{"id":3,"amount":"10.00","currency":"EUR","converted_amount":"10.80","converted_amount_minor":1080,"converted_currency":"USD","exchange_snapshot":"null"}""",
+        ))
+        assertEquals("USD", decoded.convertedCurrency)
+        assertNull(StoredConversion.of(decoded).snapshot)
+    }
+
+    /** A series edit leaves out what the body does not carry: no payer is no `payer_id: null`. */
+    @Test fun `recurring edit never sends a null payer`() {
+        val form = ExpenseForm(amount = "1450", currency = "EUR", title = "Rent", date = "2026-11-01", payerId = 1, participants = setOf(1, 2), frequency = "monthly")
+        val people = listOf(alex, linda)
+        val shown = SplitFormRules.recurringBody(form, people, "en")
+        val now = SplitFormRules.recurringBody(form.copy(payerId = null), people, "en")
+        assertFalse(SplitRules.changedRecurringFields(shown, now, listOf(1, 2)).containsKey("payer_id"))
+        assertEquals(2, SplitRules.changedRecurringFields(shown, SplitFormRules.recurringBody(form.copy(payerId = 2), people, "en"), listOf(1, 2))["payer_id"]!!.jsonPrimitive.content.toInt())
+    }
+
     /** SPLIT-A3: the edit dialog gets the values back (`deriveSplitValues`), a new one the group's preset. */
     @Test fun `split values from an expense and a group`() {
         fun e(method: String, a: Long, b: Long) = Expense(id = 1, amount = "${(a + b) / 100.0}", splitMethod = method,

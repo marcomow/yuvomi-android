@@ -138,6 +138,7 @@ the integrator moves them. `GET /preferences` (core) gives the household region 
 
 - **CONT-R22** A category deleted meanwhile (2.86.0, `contacts_category_not_found`) reads
   `category.errorGone` and reloads the manager; deleting one that is already gone counts as done.
+- **CONT-R23** (2.94.0) A structured name is saved with all five parts: `firstName` and `lastName` from the form, `middleName`, `namePrefix` and `nameSuffix` as stored, so a contact from a vCard or CardDAV keeps them and the server does not refuse the save.
 
 ## Acceptance criteria
 

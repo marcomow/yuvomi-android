@@ -111,7 +111,8 @@ private fun SplitFields(f: ExpenseForm, s: SplitStore.State, errors: Map<String,
             }
         }
     }
-    val check = SplitRules.validate(strings, f.method, f.amount, f.currency, f.participants, f.values)
+    val (total, currency) = SplitFormRules.splitBasis(f, strings.locale)
+    val check = SplitRules.validate(strings, f.method, total, currency, f.participants, f.values, convertedFrom = f.amount to f.currency)
     Text(errors[SplitFormRules.SPLIT] ?: check.hint, style = MaterialTheme.typography.bodySmall, color = if (errors[SplitFormRules.SPLIT] != null) Yuvomi.colors.danger else Yuvomi.colors.textSecondary)
     Field(t("splitExpenses.notes"), f.description, singleLine = false) { onChange(f.copy(description = it)) }
 }

@@ -261,6 +261,7 @@ already stored person stays valid when they are no longer a member. `GET /docume
   on, 30 days when it has none, an explicit 0 only on the day itself (`expiryLeadDays`,
   `documentExpiryStatus` in document-expiry.js). The same day decides the reminder and the
   overview's "Key dates" (OVERVIEW-R17).
+- **DOCS-R39** (2.94.0) Requests are validated against the API description: an edit always sends `allowed_member_ids`; a stored `category`, `visibility` or `status` outside the accepted lists is left out of an edit or a move, so the server keeps it instead of answering 400.
 
 ## Acceptance criteria
 

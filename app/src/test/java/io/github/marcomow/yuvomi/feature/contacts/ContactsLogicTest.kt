@@ -158,6 +158,34 @@ class ContactsLogicTest {
         assertEquals(JsonNull, edit["birthday"])
     }
 
+    @Test fun `a structured name sends all five name parts, the stored ones the form does not show`() {
+        // 2.94.0: `PUT /contacts/{id}` takes firstName, lastName, middleName, namePrefix and nameSuffix together.
+        val parts = listOf("firstName", "lastName", "middleName", "namePrefix", "nameSuffix")
+        val stored = Contact(
+            id = 4, name = "Dr. Anna Maria Miller Jr.", firstName = "Anna", lastName = "Miller",
+            middleName = "Maria", namePrefix = "Dr.", nameSuffix = "Jr.",
+        )
+        val edit = ContactsRules.body(ContactsRules.draft(stored, "misc").copy(lastName = "Smith"), stored, nameTouched = false, emailsLocked = false, categoryKnown = true)
+        assertTrue(parts.all { it in edit })
+        assertEquals("Smith", edit["lastName"]!!.jsonPrimitive.content)
+        assertEquals("Maria", edit["middleName"]!!.jsonPrimitive.content)
+        assertEquals("Dr.", edit["namePrefix"]!!.jsonPrimitive.content)
+        assertEquals("Jr.", edit["nameSuffix"]!!.jsonPrimitive.content)
+
+        // A new contact and a structured one without the extra parts send them as null (cleared, none stored).
+        val created = ContactsRules.body(ContactDraft(firstName = "Bo"), original = null, nameTouched = false, emailsLocked = false, categoryKnown = true)
+        assertTrue(parts.all { it in created })
+        assertEquals(JsonNull, created["middleName"])
+        val plain = Contact(id = 5, name = "Bo Lee", firstName = "Bo", lastName = "Lee")
+        val plainEdit = ContactsRules.body(ContactsRules.draft(plain, "misc"), plain, nameTouched = false, emailsLocked = false, categoryKnown = true)
+        assertEquals(JsonNull, plainEdit["nameSuffix"])
+
+        // An untouched unstructured name sends none of the five (all left out keeps them).
+        val loose = Contact(id = 6, name = "Hans Weber")
+        val looseEdit = ContactsRules.body(ContactsRules.draft(loose, "misc"), loose, nameTouched = false, emailsLocked = false, categoryKnown = true)
+        assertTrue(parts.none { it in looseEdit })
+    }
+
     @Test fun `the birthday field keeps month and day across the year switch`() {
         val f = BirthField.of("1985-02-28", yearUnknown = false)
         val yearless = f.toggle(true)

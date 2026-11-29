@@ -216,6 +216,12 @@ class PantryLogicTest {
 
     // ── PANTRY-R13, R17, R18, R21 ──
 
+    @Test fun `a stored unit outside the unit list is sent as null, which keeps it`() {
+        val form = PantryEditorViewModel.Form(name = "Flour", quantity = "1", unit = "sack", category = "Sonstiges")
+        assertEquals(JsonNull, PantryEditorViewModel.fieldsOf(form)!!.toJson()["unit"])
+        assertEquals("bag", (PantryEditorViewModel.fieldsOf(form.copy(unit = "bag"))!!.toJson()["unit"] as JsonPrimitive).content)
+    }
+
     @Test fun `the editor sends what saveItem sends`() {
         val form = PantryEditorViewModel.Form(name = "  Oats ", quantity = "", unit = "kg", locationId = 2, category = "Sonstiges",
             expiresOn = LocalDate.parse("2027-01-31"), minQuantity = "0.333", notes = "  ")

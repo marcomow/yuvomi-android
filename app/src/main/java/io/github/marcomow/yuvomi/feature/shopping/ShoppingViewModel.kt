@@ -517,7 +517,8 @@ class ShoppingViewModel(private val container: AppContainer, requestedList: Int?
             val payload = buildJsonObject {
                 put("name", name)
                 put("quantity", form.quantity.trim().ifEmpty { null })
-                put("category", form.category)
+                // `category` is text on `PATCH /shopping/items/{itemId}`; null is refused (2.94.0).
+                form.category?.let { put("category", it) }
                 put("notes", form.notes.trim().ifEmpty { null })
                 put("url", form.url.trim().ifEmpty { null })
                 put("price_cents", cents)

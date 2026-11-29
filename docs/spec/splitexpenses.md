@@ -92,6 +92,7 @@ All in `SplitExpensesOperation` (`upstream/operations-used.d/splitexpenses.txt`)
 - **SPLIT-R20** Errors: offline, refusal and server sentences like `unhandledErrorSentence`; `group_archived`, `email_in_use` and a bare 409 get app sentences; the server's text is never shown.
 - **SPLIT-R21** Offline: the last unfiltered state from the cache, read-only with `OfflineBanner`. Links: `SplitExpensesRoutes.group(id)`, `expense()`, and `newExpense(title, amount, date, currency, participantIds)` for Budget's hand-over (`prefillSplitExpense`, #1057).
 - **SPLIT-R22** Tags: `SplitExpensesTagSource` lists expenses of the active groups with `#hashtags` in title or notes, opening their group.
+- **SPLIT-R23** (2.94.0) Editing an expense sends the whole expense: `PUT /expenses/:id` requires `description`, `currency`, `converted_amount`, `converted_currency`, `exchange_snapshot`, `split_method` and `expense_date`. With the amount and currency unchanged, the stored conversion and snapshot go back as stored and exact shares add up to the converted amount (`SplitFormRules.keptConversion`, `splitBasis`); a changed amount or currency sends none. `payer_id` is an id or left out, never `null`. A `converted_amount` written with the wrong decimal places (before 2.94.0) is rebuilt from `converted_amount_minor`.
 
 ## Acceptance criteria
 

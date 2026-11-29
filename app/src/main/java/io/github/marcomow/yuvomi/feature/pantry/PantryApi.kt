@@ -34,7 +34,9 @@ class PantryApi(private val client: YuvomiClient) {
         fun toJson(): JsonObject = buildJsonObject {
             put("name", name)
             put("quantity", quantity)
-            put("unit", unit)
+            // A stored unit outside the unit list is refused by 2.94.0; null keeps it (`PUT` only:
+            // a new batch always has a listed unit from the picker).
+            put("unit", unit.takeIf { it in PantryUnits.ALL })
             put("location_id", locationId?.let(::JsonPrimitive) ?: JsonNull)
             put("category", category)
             put("expires_on", expiresOn?.let(::JsonPrimitive) ?: JsonNull)

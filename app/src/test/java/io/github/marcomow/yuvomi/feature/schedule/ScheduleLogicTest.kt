@@ -57,8 +57,9 @@ class ScheduleLogicTest {
         assertEquals(480, ScheduleRules.shiftMinutes(night))
         assertEquals(1440, ScheduleRules.shiftMinutes(type(8, "24", null, "10:00", "10:00")))
         assertNull(ScheduleRules.shiftMinutes(vacation))
-        assertEquals("7.5 h", ScheduleRules.formatHours(450, strings))
-        assertEquals("9 h", ScheduleRules.formatHours(540, strings))
+        // Upstream 2.92.0 writes a no-break space between a value and its unit.
+        assertEquals("7.5\u00A0h", ScheduleRules.formatHours(450, strings))
+        assertEquals("9\u00A0h", ScheduleRules.formatHours(540, strings))
     }
 
     /** SCHED-A3: owners of rows and the read-only member. */

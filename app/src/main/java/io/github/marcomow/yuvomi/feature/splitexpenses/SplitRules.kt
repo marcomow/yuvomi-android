@@ -181,8 +181,15 @@ object SplitRules {
     private fun numberValue(text: String?, locale: String): Double? =
         BudgetMoney.toDecimal(text, locale)?.takeIf { Regex("^-?\\d+(\\.\\d+)?$").matches(it) }?.toDouble()
 
-    /** `validateSplitForm()`: who takes part, and whether the method's values add up. */
-    fun validate(strings: Strings, method: String, amount: String, currency: String, participants: Set<Int>, values: Map<Int, String>): SplitCheck {
+    /**
+     * `validateSplitForm()`: who takes part, and whether the method's values add up. With
+     * [convertedFrom] (the amount and currency the dialog shows) exact shares add up to a stored
+     * conversion, and the hint says so (2.94.0, SPLIT-R23).
+     */
+    fun validate(
+        strings: Strings, method: String, amount: String, currency: String, participants: Set<Int>, values: Map<Int, String>,
+        convertedFrom: Pair<String, String>? = null,
+    ): SplitCheck {
         val locale = strings.locale
         val problem = BudgetMoney.problem(amount, currency, locale, required = true).takeIf { it != BudgetMoney.PRECISION }
         val total = numberValue(amount, locale)
@@ -195,6 +202,9 @@ object SplitRules {
         } else if (valid && method == EXACT) {
             val sum = participants.sumOf { numberValue(values[it], locale) ?: 0.0 }
             valid = abs(sum - total!!) < 0.01
+            convertedFrom?.takeIf { it.second != currency }?.let { (shown, shownCurrency) ->
+                hint += " " + strings.t("splitExpenses.exactSharesConverted", "currency" to currency, "amount" to BudgetMoney.format(numberValue(shown, locale) ?: 0.0, shownCurrency, locale))
+            }
             hint += " " + strings.t("splitExpenses.splitCurrentTotal", "total" to BudgetMoney.format(sum, currency, locale))
         } else if (valid && method == SHARES) {
             valid = participants.all { p -> numberValue(values[p], locale)?.let { it > 0 && it == Math.floor(it) } == true }
@@ -275,11 +285,15 @@ object SplitRules {
         return d to skipped
     }
 
-    /** `changedRecurringFields()`: an edit sends only what changed against what the dialog showed. */
+    /**
+     * `changedRecurringFields()`: an edit sends only what changed against what the dialog showed.
+     * A field the body leaves out (no payer) stays out: 2.94.0 refuses `payer_id: null`.
+     */
     fun changedRecurringFields(shown: JsonObject, now: JsonObject, storedParticipants: List<Int>): JsonObject {
         val out = LinkedHashMap<String, JsonElement>()
         for (key in listOf("title", "payer_id", "frequency", "next_run_date", "budget_category", "description")) {
-            if (shown[key] != now[key]) out[key] = now[key] ?: JsonNull
+            val value = now[key] ?: continue
+            if (shown[key] != value) out[key] = value
         }
         if (shown["amount"] != now["amount"] || shown["currency"] != now["currency"]) {
             out["amount"] = now["amount"] ?: JsonNull

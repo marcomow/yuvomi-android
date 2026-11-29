@@ -293,7 +293,7 @@ data class LoanForm(
     fun check(money: Money, baseCurrency: String, original: BudgetLoan?, withAccountField: Boolean, isEdit: Boolean, strings: Strings): Check {
         val borrowerText = borrower.trim()
         if (borrowerText.isEmpty()) return Check.Field("borrower", strings.t("budget.loanBorrowerRequired"))
-        if (!Regex("^\\d{4}-\\d{2}$").matches(start)) return Check.Field("start", strings.t("budget.loanStartMonthRequired"))
+        if (!Regex("^\\d{4}-(0[1-9]|1[0-2])$").matches(start)) return Check.Field("start", strings.t("budget.loanStartMonthRequired"))
         val cur = currency.ifEmpty { baseCurrency }
         var rate = 1.0
         if (cur != baseCurrency) {

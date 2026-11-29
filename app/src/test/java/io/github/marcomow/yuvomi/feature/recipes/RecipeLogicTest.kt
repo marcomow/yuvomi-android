@@ -218,6 +218,13 @@ class RecipeLogicTest {
         assertEquals("""{"listId":3,"quantities":["4",null],"ingredientIds":[11,12]}""", RecipeBodies.transfer(3, r, 2.0, "en").toString())
     }
 
+    @Test fun `a duplicate sends servings only within 1 to 99`() {
+        assertEquals(4, (RecipeBodies.duplicate(recipe(servings = 4), "copy")["servings"] as JsonPrimitive).content.toInt())
+        assertEquals(JsonNull, RecipeBodies.duplicate(recipe(servings = 120), "copy")["servings"])
+        assertEquals(JsonNull, RecipeBodies.duplicate(recipe(servings = 0), "copy")["servings"])
+        assertEquals(JsonNull, RecipeBodies.duplicate(recipe(servings = null), "copy")["servings"])
+    }
+
     // ── RECIPES-A6: errors (utils/friendly-error.js) ──
 
     @Test fun `errors map to upstream's sentences`() {

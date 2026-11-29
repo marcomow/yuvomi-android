@@ -154,6 +154,7 @@ Status: all requirements below are built.
 - **WASTE-R37** `WasteRoutes.START`, `WasteRoutes.pickup(typeId, date?)` (Calendar's `deep_link`).
 - **WASTE-R38** `WasteTagSource`: `#hashtags` in type names (route to the type), one-off pickup
   notes (route to the pickup) and source names (START); nothing when the module is hidden.
+- **WASTE-R39** (2.94.0) Moving or skipping a pickup sends `replacement_date` and `note` (the app has no note: `null`), as `PUT /waste/schedules/:id/overrides/:originalDate` requires.
 
 ## Acceptance criteria
 

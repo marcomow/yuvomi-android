@@ -179,7 +179,8 @@ object ShoppingLogic {
 
     /**
      * `pantryTransferPreset`: the same item's place (and unit when the quantity names none),
-     * else the place where most items of this category are kept, else [fallbackLocation].
+     * else the place where most items of this category are kept, else [fallbackLocation]. A
+     * stored unit outside [PANTRY_UNITS] is not taken over (2.94.0 refuses it with a 400).
      */
     fun preset(item: ShoppingItem, pantry: PantryStock, unitWords: Map<String, String>, fallbackLocation: Int?, decimalSeparator: Char = '.'): Preset {
         val parsed = parseQuantity(item.quantity, unitWords, decimalSeparator)
@@ -187,7 +188,7 @@ object ShoppingLogic {
         val stock = pantry.data.filter { key.isNotEmpty() && matchKey(it.name) == key }
         if (stock.isNotEmpty()) {
             val same = stock.firstOrNull { it.unit == parsed.unit } ?: stock.first()
-            return Preset(parsed.quantity, if (parsed.unit == "pcs") same.unit ?: "pcs" else parsed.unit, same.locationId, "stock")
+            return Preset(parsed.quantity, if (parsed.unit == "pcs") same.unit?.takeIf { it in PANTRY_UNITS } ?: "pcs" else parsed.unit, same.locationId, "stock")
         }
         val best = pantry.data.filter { it.category == item.category && it.locationId != null }
             .groupingBy { it.locationId!! }.eachCount().entries.maxByOrNull { it.value }?.key

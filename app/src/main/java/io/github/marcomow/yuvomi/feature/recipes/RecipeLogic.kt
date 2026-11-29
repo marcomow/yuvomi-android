@@ -170,6 +170,9 @@ fun externalHref(value: String?): String? = value?.trim()?.takeIf { Regex("^http
 
 /** Request bodies, as recipes.js and its utils build them. */
 object RecipeBodies {
+    /** The servings the recipe routes accept (`minimum: 1, maximum: 99`). */
+    val SERVINGS_RANGE = 1..99
+
     data class IngredientInput(val name: String, val quantity: String, val category: String)
 
     /** One ingredient as the form sends it: trimmed, empty names dropped, empty quantity null. */
@@ -218,7 +221,8 @@ object RecipeBodies {
         put("title", "${recipe.title} ($copySuffix)")
         put("notes", recipe.notes?.ifEmpty { null })
         put("recipe_url", recipe.recipeUrl?.ifEmpty { null })
-        put("servings", recipe.servings)
+        // `servings` is 1 to 99 or null on 2.94.0; a mirrored recipe may carry another count.
+        put("servings", recipe.servings?.takeIf { it in SERVINGS_RANGE })
         put(
             "ingredients",
             buildJsonArray {
