@@ -90,11 +90,11 @@ class BudgetContractTest : ContractTestBase() {
         expectHttp(404) { api.delete(e.id!!) }
     }
 
-    /** BUDGET-A8: a refusal carries its reason. */
+    /** BUDGET-A8: a refusal carries its reason. From 2.94.0 a malformed amount is refused by the request validation. */
     @Test fun `an invalid amount is refused with its reason`() = runBlocking<Unit> {
         val api = alex()
         val e = expectHttp(400) { api.create(buildJsonObject { put("title", "x"); put("amount", "abc"); put("date", today) }, YuvomiClient.newIdempotencyKey()) }
-        assertEquals("entry_amount_invalid", e.reason)
+        assertEquals("validation", e.reason)
     }
 
     /** BUDGET-A19, A21 (PUT and DELETE /budget/{id}/series, PATCH /budget/{id}/confirm). */
