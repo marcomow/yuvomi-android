@@ -92,7 +92,8 @@ class RewardsContractTest : ContractTestBase() {
             expectHttp(403) { emma.createReward(RewardFields(unique("Nope"), 1, null, null, null), YuvomiClient.newIdempotencyKey()) }
 
             val bad = expectHttp(400) { alex.updateReward(created.id, RewardFields(name, 40, 0, null, null)) }
-            assertNull(bad.reason)
+            // From 2.93.0 the request validation refuses it, with a reason.
+            assertEquals("validation", bad.reason)
         } finally {
             alex.deleteReward(created.id)
         }

@@ -3,6 +3,7 @@ package io.github.marcomow.yuvomi.feature.splitexpenses
 import io.github.marcomow.yuvomi.core.api.FlexBool
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
 /** `GET /split-expenses/meta` (`data`). */
@@ -95,6 +96,12 @@ data class Expense(
     val amount: String = "0",
     val currency: String = "EUR",
     @SerialName("amount_minor") val amountMinor: Long = 0,
+    /** The stored conversion (2.83.0+): what the shares add up to, in [convertedCurrency]. */
+    @SerialName("converted_amount") val convertedAmount: String? = null,
+    @SerialName("converted_amount_minor") val convertedAmountMinor: Long? = null,
+    @SerialName("converted_currency") val convertedCurrency: String? = null,
+    /** An object, `null`, or (saved before 2.94.0) the text `"null"` or a JSON text. */
+    @SerialName("exchange_snapshot") val exchangeSnapshot: JsonElement? = null,
     @SerialName("payer_id") val payerId: Int? = null,
     @SerialName("payer_name") val payerName: String? = null,
     @SerialName("budget_category") val budgetCategory: String? = null,

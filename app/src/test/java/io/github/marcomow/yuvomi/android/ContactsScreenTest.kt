@@ -234,7 +234,7 @@ class ContactsScreenTest {
         assertEquals(
             """{"name":"Anna Miller","category":"doctor","phone":"123","email":"anna@example.org","address":null,"notes":null,""" +
                 """"birthday":null,"birthday_year_unknown":false,"phones":[{"label":"other","value":"123","isPrimary":true}],""" +
-                """"emails":[{"label":"work","value":"anna@example.org","isPrimary":true}],"firstName":"Anna","lastName":"Miller"}""",
+                """"emails":[{"label":"work","value":"anna@example.org","isPrimary":true}],"firstName":"Anna","lastName":"Miller","middleName":null,"namePrefix":null,"nameSuffix":null}""",
             post,
         )
         assertNotNull(keys.firstOrNull { it.startsWith("POST /api/v1/contacts ") })

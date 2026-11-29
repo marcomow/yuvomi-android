@@ -148,7 +148,7 @@ class WasteScreenTest {
         waitText(strings.t("waste.skipConfirm"))
         compose.onNodeWithText(strings.t("waste.skipAction")).performClick()
         compose.waitUntil(10_000) { writes.any { it.startsWith("PUT /api/v1/waste/schedules/1/overrides/$today") } }
-        assertTrue(writes.single { it.startsWith("PUT /api/v1/waste/schedules/1/overrides/") }.endsWith("""{"replacement_date":null}"""))
+        assertTrue(writes.single { it.startsWith("PUT /api/v1/waste/schedules/1/overrides/") }.endsWith("""{"replacement_date":null,"note":null}"""))
     }
 
     /** WASTE-A13: read-only members keep every value, but no FAB, no row menus and only the feed in the tools. */

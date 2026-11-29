@@ -327,6 +327,16 @@ class BudgetLogicTest {
         assertTrue(f.copy(mode = "fixed", principal = "10000", fixedRate = "3", repayment = "2").previewBody(en) != null)
     }
 
+    /** 2.94.0 refuses a `start_month` outside 01 to 12 (`^\\d{4}-(0[1-9]|1[0-2])$`); the form says so first. */
+    @Test fun `BUDGET-A9 the loan start month is a real month`() {
+        val f = LoanForm(borrower = "Bank", start = "2026-12", amount = "1200", installments = "12", currency = "EUR")
+        assertTrue(f.check(en, "EUR", null, false, false, strings) is LoanForm.Check.Ok)
+        for (bad in listOf("2026-13", "2026-00", "2026-1")) {
+            val refused = f.copy(start = bad).check(en, "EUR", null, false, false, strings) as LoanForm.Check.Field
+            assertEquals(bad, "start", refused.field)
+        }
+    }
+
     // ── BUDGET-A10: statistics ──
 
     @Test fun `BUDGET-A10 calm axis, today's bucket and the donut's other segment`() {

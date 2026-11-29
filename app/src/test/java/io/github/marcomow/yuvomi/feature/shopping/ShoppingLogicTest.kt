@@ -100,6 +100,12 @@ class ShoppingLogicTest {
         assertEquals(ShoppingLogic.Preset(1.0, "pcs", 1, "default"), glue)
     }
 
+    @Test fun `pantry presets never take over a stored unit outside the unit list`() {
+        val pantry = PantryStock(data = listOf(PantryRow("Flour", "sack", 1, "Sonstiges")), locations = listOf(PantryLocation(1, "Keller")))
+        assertEquals(ShoppingLogic.Preset(1.0, "pcs", 1, "stock"), ShoppingLogic.preset(item(1, "Flour", "Sonstiges"), pantry, words, 1))
+        assertEquals(ShoppingLogic.Preset(2.0, "kg", 1, "stock"), ShoppingLogic.preset(item(2, "Flour", "Sonstiges", qty = "2 kg"), pantry, words, 1))
+    }
+
     @Test fun `SHOP-A5 prices are read in the currency's minor units`() {
         assertEquals(ShoppingLogic.Price.Ok(150), ShoppingLogic.parsePrice("1,50", "EUR", Locale.GERMAN))
         assertEquals(ShoppingLogic.Price.Ok(150), ShoppingLogic.parsePrice("1.5", "EUR", Locale.ENGLISH))
@@ -150,5 +156,21 @@ class ShoppingLogicTest {
         val en = Strings("en", mapOf("shopping.catDairy" to "Dairy"), emptyMap()) { "other" }
         assertEquals("Dairy", ShoppingLogic.categoryLabel("Milchprodukte", en))
         assertEquals("Hardware", ShoppingLogic.categoryLabel("Hardware", en))
+    }
+
+    @Test fun `SHOP-A19 the last purchase reads price, store and date, or leaves the store out`() {
+        val en = Strings(
+            "en",
+            mapOf(
+                "shopping.lastPurchasedLine" to "{{price}} · {{store}} · {{date}}",
+                "shopping.lastPurchasedLineNoStore" to "{{price}} · {{date}}",
+            ),
+            emptyMap(),
+        ) { "other" }
+        val date = { d: String -> "on $d" }
+        val withStore = Purchase("Milk", 129, "Corner shop", "2026-11-07")
+        assertEquals("€1.29 · Corner shop · on 2026-11-07", ShoppingLogic.lastPurchaseLine(withStore, "EUR", java.util.Locale.UK, date, en))
+        assertEquals("€1.29 · on 2026-11-07", ShoppingLogic.lastPurchaseLine(withStore.copy(storeName = " "), "EUR", java.util.Locale.UK, date, en))
+        assertNull(ShoppingLogic.lastPurchaseLine(withStore.copy(priceCents = null), "EUR", java.util.Locale.UK, date, en))
     }
 }

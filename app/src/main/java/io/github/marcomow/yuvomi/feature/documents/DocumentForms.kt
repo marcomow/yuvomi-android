@@ -57,6 +57,9 @@ data class DocumentForm(
 /** Request bodies and the checks the page makes before sending them (docs/spec/documents.md). */
 object DocumentBodies {
 
+    /** The `status` values the routes accept; anything else stored is left out of an edit. */
+    private val STATUSES = setOf(DocumentRules.STATUS_ACTIVE, DocumentRules.STATUS_ARCHIVED)
+
     /** The number field's constraint (`min="0" max="365" step="1"`): an i18n key, or null when fine. */
     fun reminderProblem(form: DocumentForm): String? {
         if (form.expiresAt == null) return null
@@ -77,7 +80,7 @@ object DocumentBodies {
         put("category", form.category)
         if (form.folderId == null) put("folder_id", JsonNull) else put("folder_id", form.folderId)
         put("visibility", form.visibility)
-        put("status", form.status)
+        if (form.status in STATUSES) put("status", form.status)
         if (form.expiresAt == null) put("expires_at", JsonNull) else put("expires_at", form.expiresAt)
         val days = form.reminderDays.trim().toIntOrNull()
         if (form.expiresAt != null && days != null) put("expiry_reminder_days", days) else put("expiry_reminder_days", JsonNull)
@@ -99,14 +102,18 @@ object DocumentBodies {
         return JsonObject(base + mapOf("name" to JsonPrimitive(name), "original_name" to JsonPrimitive(file.fileName), "content_data" to JsonPrimitive(file.dataUrl())))
     }
 
-    /** `moveSelected`: the document's own fields with the new folder. */
+    /**
+     * `moveSelected`: the document's own fields with the new folder. A stored category,
+     * visibility or status outside the lists 2.94.0 accepts is left out (the server keeps it)
+     * instead of being refused with a 400.
+     */
     fun move(doc: Document, folderId: Int?): JsonObject = buildJsonObject {
         put("name", doc.name)
         if (doc.description.isNullOrEmpty()) put("description", JsonNull) else put("description", doc.description)
-        put("category", doc.category)
+        if (doc.category in DocumentRules.CATEGORIES) put("category", doc.category)
         if (folderId == null) put("folder_id", JsonNull) else put("folder_id", folderId)
-        put("visibility", doc.visibility)
-        put("status", doc.status)
+        if (doc.visibility in DocumentRules.VISIBILITIES) put("visibility", doc.visibility)
+        if (doc.status in STATUSES) put("status", doc.status)
         put("allowed_member_ids", JsonArray(doc.allowedMemberIds.map { JsonPrimitive(it) }))
     }
 

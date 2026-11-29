@@ -189,7 +189,8 @@ object ContactsRules {
 
     /**
      * The save payload of `buildContactForm`. [nameTouched] keeps an unstructured name untouched
-     * unless the member edited it; [categoryKnown] false leaves an orphaned category out.
+     * unless the member edited it; [categoryKnown] false leaves an orphaned category out. A
+     * structured name sends all five name parts, the three the form does not show as stored.
      */
     fun body(
         draft: ContactDraft,
@@ -225,8 +226,13 @@ object ContactsRules {
             put("phones", entries(phones))
             if (!emailsLocked) put("emails", entries(emails))
             if (structured) {
+                // 2.94.0 takes the five name parts together (`dependentRequired`); the form edits
+                // only first and last, so the stored middle name, title and suffix go along.
                 put("firstName", first)
                 put("lastName", last)
+                put("middleName", original?.middleName)
+                put("namePrefix", original?.namePrefix)
+                put("nameSuffix", original?.nameSuffix)
             }
         }
     }
@@ -384,6 +390,8 @@ object ContactsRules {
             "category_in_use" -> strings.t("category.errorInUse", "count" to (http.serverMessage?.let { Regex("by (\\d+) contact").find(it)?.groupValues?.get(1)?.toIntOrNull() } ?: 0))
             "category_last" -> strings.t("category.errorLast")
             "category_exists" -> strings.t("category.errorExists")
+            // CONTACTS: upstream 2.86.0 names a category someone else deleted meanwhile.
+            "contacts_category_not_found" -> strings.t("category.errorGone")
             else -> errorSentence(e, strings)
         }
     }

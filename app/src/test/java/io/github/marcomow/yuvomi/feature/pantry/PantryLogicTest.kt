@@ -216,6 +216,12 @@ class PantryLogicTest {
 
     // ── PANTRY-R13, R17, R18, R21 ──
 
+    @Test fun `a stored unit outside the unit list is sent as null, which keeps it`() {
+        val form = PantryEditorViewModel.Form(name = "Flour", quantity = "1", unit = "sack", category = "Sonstiges")
+        assertEquals(JsonNull, PantryEditorViewModel.fieldsOf(form)!!.toJson()["unit"])
+        assertEquals("bag", (PantryEditorViewModel.fieldsOf(form.copy(unit = "bag"))!!.toJson()["unit"] as JsonPrimitive).content)
+    }
+
     @Test fun `the editor sends what saveItem sends`() {
         val form = PantryEditorViewModel.Form(name = "  Oats ", quantity = "", unit = "kg", locationId = 2, category = "Sonstiges",
             expiresOn = LocalDate.parse("2027-01-31"), minQuantity = "0.333", notes = "  ")
@@ -228,7 +234,12 @@ class PantryLogicTest {
         assertEquals(2, (json["location_id"] as JsonPrimitive).content.toInt())
         assertNull(PantryEditorViewModel.fieldsOf(form.copy(name = " ")))
         val empty = PantryEditorViewModel.fieldsOf(form.copy(minQuantity = "", locationId = null, expiresOn = null))!!.toJson()
-        assertEquals(JsonNull, empty["min_quantity"])
+        // PANTRY-A22: the minimum is the product's and goes only when the field changed.
+        assertFalse("min_quantity" in empty)
+        val cleared = PantryEditorViewModel.fieldsOf(form.copy(minQuantity = "", initialMinQuantity = "3"))!!.toJson()
+        assertEquals(JsonNull, cleared["min_quantity"])
+        val kept = PantryEditorViewModel.fieldsOf(form.copy(minQuantity = "3", initialMinQuantity = "3"))!!.toJson()
+        assertFalse("min_quantity" in kept)
         assertEquals(JsonNull, empty["location_id"])
         assertEquals(JsonNull, empty["expires_on"])
     }

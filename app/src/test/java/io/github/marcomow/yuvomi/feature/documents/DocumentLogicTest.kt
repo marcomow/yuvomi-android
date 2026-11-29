@@ -285,6 +285,28 @@ class DocumentLogicTest {
         assertEquals(JsonNull, DocumentBodies.moveFolder(null)["parent_id"])
     }
 
+    @Test fun `move and edit leave out stored values outside the lists 2_94_0 accepts`() {
+        val legacy = doc(6, category = "recipes").copy(visibility = "household", status = "deleted", allowedMemberIds = emptyList())
+        val move = DocumentBodies.move(legacy, 2)
+        assertFalse("category" in move)
+        assertFalse("visibility" in move)
+        assertFalse("status" in move)
+        assertEquals(2, move["folder_id"]!!.jsonPrimitive.content.toInt())
+        // `allowed_member_ids` is required on `PUT /documents/{id}`: an empty list, never missing.
+        assertEquals(JsonArray(emptyList()), move["allowed_member_ids"])
+        val known = DocumentBodies.move(doc(7, category = "taxes"), null)
+        assertEquals("taxes", known["category"]!!.jsonPrimitive.content)
+        assertEquals("family", known["visibility"]!!.jsonPrimitive.content)
+        assertEquals("active", known["status"]!!.jsonPrimitive.content)
+
+        val edit = DocumentBodies.payload(DocumentForm.of(legacy))
+        assertEquals("other", edit["category"]!!.jsonPrimitive.content)
+        assertEquals("family", edit["visibility"]!!.jsonPrimitive.content)
+        assertFalse("status" in edit)
+        assertEquals(JsonArray(emptyList()), edit["allowed_member_ids"])
+        assertEquals("archived", DocumentBodies.payload(DocumentForm(status = "archived"))["status"]!!.jsonPrimitive.content)
+    }
+
     @Test fun `folder deletion outcomes say what happened`() {
         assertTrue(FolderDeleteOutcome.asksChoice(FolderDeleteImpact(documents = 1)))
         assertTrue(FolderDeleteOutcome.asksChoice(FolderDeleteImpact(documents = 0, canDeleteDocuments = false)))

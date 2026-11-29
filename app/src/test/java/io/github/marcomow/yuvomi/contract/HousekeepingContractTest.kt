@@ -192,7 +192,8 @@ class HousekeepingContractTest : ContractTestBase() {
             assertEquals(3, edited.frequencyDays)
             assertTrue(api.load().tasks.any { it.id == created.id })
             val bad = expectHttp(400) { api.updateTask(created.id, name, "Attic", 0) }
-            assertNull(bad.reason)
+            // From 2.93.0 the request validation refuses it, with a reason.
+            assertEquals("validation", bad.reason)
         } finally {
             api.deleteTask(created.id)
         }

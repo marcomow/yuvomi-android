@@ -1,6 +1,6 @@
 # Spec: Housekeeping
 
-Status: built · Upstream checked: 2.84.0 · Decisions: ADR 0003, 0006, 0007, 0011, 0015
+Status: built · Upstream checked: 2.94.0 · Decisions: ADR 0003, 0006, 0007, 0011, 0015
 
 ## Purpose
 
@@ -163,6 +163,7 @@ Status: all requirements below are built.
 - **HOUSE-R33** `HousekeepingTagSource`: `#hashtags` in a chore's name and area (route
   `HousekeepingRoutes.task(id)`) and a housekeeper's name and notes (`HousekeepingRoutes.worker(id)`);
   nothing when the module is hidden.
+- **HOUSE-R34** (2.94.0) `minutes_worked` of a visit is sent as a whole number (rounded, never negative).
 
 ## Acceptance criteria
 
