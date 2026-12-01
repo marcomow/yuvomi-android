@@ -1,6 +1,6 @@
 # Spec: Contacts
 
-Status: implemented · Upstream checked: 2.94.0 · Decisions: ADR 0003, 0006, 0007, 0011, 0015
+Status: implemented · Upstream checked: 2.97.0 · Decisions: ADR 0003, 0006, 0007, 0011, 0015
 
 Code: `app/src/main/java/io/github/marcomow/yuvomi/feature/contacts/` (`ContactsRules`, `VCard` and
 `BirthField` are the pure ports; `ContactsViewModel` the list, `ContactDetailViewModel` the read
@@ -52,6 +52,8 @@ There are no favourites in upstream's contacts (no field, route or UI at 2.83.0)
 | PUT | `/contacts/{id}` | `data`; 404 `contacts_contact_not_found`; 403 `contact_email_protected`; 409 `email_in_use` | the form's "Save" |
 | DELETE | `/contacts/{id}` | 204; 403 `family_member_contact` | delete |
 | GET | `/contacts/{id}/vcard` | `text/vcard` file | export |
+| DELETE | `/contacts` | `{ ids }` (1 to 500) → `{ deleted, kept }` | bulk delete, from 2.97.0 (CONT-R25) |
+| POST | `/contacts/import` | `{ contacts }` (1 to 200) → `{ created, failed }` | vCard import, from 2.97.0 (CONT-R25) |
 | PUT | `/birthdays/{id}` | `data` | "Link" of the birthday suggestion (`{ contact_id }`) |
 | POST | `/birthdays/import` | `data`, 201 | "Add to birthdays" (`{ contact_ids: [id] }`) |
 
@@ -139,6 +141,8 @@ the integrator moves them. `GET /preferences` (core) gives the household region 
 - **CONT-R22** A category deleted meanwhile (2.86.0, `contacts_category_not_found`) reads
   `category.errorGone` and reloads the manager; deleting one that is already gone counts as done.
 - **CONT-R23** (2.94.0) A structured name is saved with all five parts: `firstName` and `lastName` from the form, `middleName`, `namePrefix` and `nameSuffix` as stored, so a contact from a vCard or CardDAV keeps them and the server does not refuse the save.
+- **CONT-R24** (2.97.0) Editing a contact without a date of its own that is linked to a Birthdays entry (`birthday_id`, `birthday_link_date`) shows that date read-only with `contacts.birthdayLinkedHint`; the save sends no `birthday`, so the entry keeps its date (`ContactsRules.linkedBirthday`).
+- **CONT-R25** (2.97.0) Deleting several selected contacts sends `DELETE /contacts` with up to 500 `ids` per request, and a vCard import sends `POST /contacts/import` with up to 200 contacts and one megabyte per request, one request after the other; an entry the import lists in `failed` can be retried as before. On servers before 2.97.0 (`ContactsRules.BATCH_SINCE`), and for a single contact, the app sends one request per contact.
 
 ## Acceptance criteria
 
@@ -158,6 +162,9 @@ the integrator moves them. `GET /preferences` (core) gives the household region 
 | CONT-A12 | Given a delete from the row menu when undo is used then no `DELETE` goes out; without undo one goes out. | ui | passing |
 | CONT-A13 | Given a member's contact then select-all skips it and its menu has no delete. | ui | passing |
 | CONT-A14 | Given the form then create sends the web app's payload with an `Idempotency-Key`. | ui | passing |
+| CONT-A15 | Given a 2.97.0 server then several contacts are imported in one request, a refused entry is named by its index and reason, and several are deleted in one request. | contract | written, runs in CI (`ContactsContractTest`) |
+| CONT-A16 | Import requests hold at most 200 contacts and one megabyte; batches are used from 2.97.0 on. | unit | passing (`ContactsLogicTest`) |
+| CONT-A17 | A linked birthday is shown from Birthdays and left out of the save; a date of its own is edited and sent. | unit | passing (`ContactsLogicTest`) |
 
 ## Strings
 

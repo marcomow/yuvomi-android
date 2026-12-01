@@ -165,7 +165,15 @@ fun ContactEditorScreen(vm: ContactEditorViewModel, close: () -> Unit) {
                             placeholder = { Text(t("contacts.addressPlaceholder")) },
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        BirthdayField(d.birth) { b -> vm.edit { it.copy(birth = b) } }
+                        val linked = ContactsRules.linkedBirthday(s.original)
+                        if (linked != null) {
+                            // CONT-R24: the date belongs to the Birthdays entry and is changed there.
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(t("contacts.birthdayLabel"), style = MaterialTheme.typography.labelLarge)
+                                Text(birthDateText(linked.first, linked.second, LocalStrings.current.locale), style = MaterialTheme.typography.bodyLarge)
+                                Text(t("contacts.birthdayLinkedHint"), style = MaterialTheme.typography.bodySmall, color = Yuvomi.colors.textSecondary)
+                            }
+                        } else BirthdayField(d.birth) { b -> vm.edit { it.copy(birth = b) } }
                         OutlinedTextField(
                             value = d.notes,
                             onValueChange = { v -> vm.edit { it.copy(notes = v) } },

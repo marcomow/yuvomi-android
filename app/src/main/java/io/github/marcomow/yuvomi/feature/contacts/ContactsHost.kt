@@ -29,6 +29,9 @@ interface ContactsHost {
     /** Birthdays is on and `calendar` writable: "Add to birthdays", "Link" (`mayWritePath('/birthdays')`). */
     val mayWriteBirthdays: Boolean
 
+    /** The server deletes and imports several contacts in one request (2.97.0, CONT-R25). */
+    val batches: Boolean get() = false
+
     /** Shows [message]; true when the member tapped [action]. */
     suspend fun notify(message: String, action: String? = null): Boolean
 }
@@ -40,6 +43,7 @@ internal class ShellContactsHost(private val shell: ShellContext, override val s
     override val canWrite: Boolean get() = shell.session.access("contacts") == "write"
     override val mayOpenBirthdays: Boolean get() = shell.shows("birthdays")
     override val mayWriteBirthdays: Boolean get() = shell.shows("birthdays") && shell.session.access("calendar") == "write"
+    override val batches: Boolean get() = ContactsRules.batches(shell.session.serverVersion)
 
     override suspend fun notify(message: String, action: String?): Boolean = shell.notify(message, action)
 }
@@ -78,11 +82,22 @@ object ContactsBus {
                 return@launch
             }
             var failure: ApiProblem? = null
-            for (id in ids) {
-                try {
-                    api.delete(id)
-                } catch (e: ApiProblem) {
-                    if (!ContactsRules.isGone(e)) failure = e
+            if (host.batches && ids.size > 1) {
+                // CONT-R25: one request per 500 instead of one per contact (the request limit).
+                for (batch in ids.chunked(ContactsRules.DELETE_BATCH)) {
+                    try {
+                        api.deleteMany(batch)
+                    } catch (e: ApiProblem) {
+                        failure = e
+                    }
+                }
+            } else {
+                for (id in ids) {
+                    try {
+                        api.delete(id)
+                    } catch (e: ApiProblem) {
+                        if (!ContactsRules.isGone(e)) failure = e
+                    }
                 }
             }
             _pending.update { it - ids.toSet() }

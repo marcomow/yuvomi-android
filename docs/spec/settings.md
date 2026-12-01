@@ -1,6 +1,6 @@
 # Spec: Settings
 
-Status: implemented · Upstream checked: 2.94.0 · Decisions: ADR 0003, 0005, 0006, 0007, 0011, 0015
+Status: implemented · Upstream checked: 2.97.0 · Decisions: ADR 0003, 0005, 0006, 0007, 0011, 0015
 
 ## Purpose
 
@@ -206,6 +206,7 @@ Not under `/settings` but only called by settings sheets (other builders may als
   time zone (2.91.0); `currency`, `app_name`, `housekeeping_payment_tasks` and
   `calendar_default_duration` are admin-only on the server, and the app offered them to admins
   only already.
+- **SET-R83** (2.95.0) Account requests are validated against the API description: `expires_at` of a new API token is the end of the chosen day on this device as a date and time with its offset (`AdminRules.tokenExpiry`; an impossible day shows `settings.apiTokenInvalidExpiration`), and `avatar_color` is sent with a profile or a member only as `#RRGGBB`, so a stored colour of another shape stays and no longer blocks the save.
 
 ## Acceptance criteria
 

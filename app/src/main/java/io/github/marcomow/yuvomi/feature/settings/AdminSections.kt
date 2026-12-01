@@ -78,6 +78,15 @@ object AdminRules {
     /** API token scopes: `module:read`/`module:write` for every module given access; null means full access. */
     fun scopes(full: Boolean, access: Map<String, String>): List<String>? =
         if (full) null else access.filterValues { it == "read" || it == "write" }.map { (k, v) -> "$k:$v" }.sorted()
+
+    /**
+     * `expires_at` of an API token for the day the form holds: the end of that day on this
+     * device as a date and time with its offset (`...Z`), which 2.95.0 requires; null when
+     * [day] is no calendar day.
+     */
+    fun tokenExpiry(day: String, zone: java.time.ZoneId): String? = runCatching {
+        java.time.LocalDate.parse(day.trim()).atTime(23, 59, 59).atZone(zone).toInstant().toString()
+    }.getOrNull()
 }
 
 // ── E-mail (admin-email.js) ──────────────────────────────────────────────────
@@ -483,13 +492,15 @@ private fun TokenDialog(ctx: SectionContext, subjects: List<JsonObject>, modules
                 if (name.isBlank()) { error = ctx.strings.t("common.required"); return@TextButton }
                 val scopes = AdminRules.scopes(full, access)
                 if (scopes != null && scopes.isEmpty()) { error = ctx.strings.t("settings.apiTokenScopeRequired"); return@TextButton }
+                val expiry = if (until.isBlank()) null else AdminRules.tokenExpiry(until, java.time.ZoneId.systemDefault())
+                    ?: run { error = ctx.strings.t("settings.apiTokenInvalidExpiration"); return@TextButton }
                 busy = true
                 ctx.scope.launch {
                     ctx.vm.attempt { api ->
                         api.call(SettingsOperation.API_TOKEN_CREATE, idempotencyKey = YuvomiClient.newIdempotencyKey(), body = buildJsonObject {
                             put("name", name.trim())
                             subject.toIntOrNull()?.let { put("subject_user_id", it) }
-                            if (until.isNotBlank()) put("expires_at", until.trim() + "T23:59:59") else put("expires_at", JsonNull)
+                            if (expiry != null) put("expires_at", expiry) else put("expires_at", JsonNull)
                             if (scopes == null) put("scopes", JsonNull) else put("scopes", JsonArray(scopes.map(::JsonPrimitive)))
                         })
                     }.onSuccess { d ->
