@@ -70,6 +70,7 @@
     "errorRestoreInProgress": "Se está restaurando una copia de seguridad en este momento. Tu cambio no se ha guardado, inténtalo de nuevo en un minuto.",
     "errorTimeout": "La conexión tardó demasiado. Por favor, inténtalo de nuevo.",
     "errorRateLimited": "Hay demasiadas solicitudes en este momento. Espera un momento y vuelve a intentarlo.",
+    "errorTooLarge": "El archivo es demasiado grande para el servidor. Si Yuvomi funciona detrás de un proxy inverso, su límite de subida debe ser al menos tan alto como el de Yuvomi.",
     "requiredFields": "Completa todos los campos obligatorios.",
     "invalidInput": "Entrada no válida.",
     "errorOfflineMutation": "No se pueden hacer cambios sin conexión. Vuelve a conectarte.",
@@ -183,6 +184,7 @@
     "hidePassword": "Ocultar contraseña",
     "version": "v{{version}}",
     "loginWithSso": "Iniciar sesión con SSO",
+    "loginWithHomeAssistant": "Iniciar sesión con Home Assistant",
     "orDivider": "o",
     "ssoError": "Error al iniciar sesión con SSO. Inténtalo de nuevo.",
     "ssoNoAccount": "Todavía no hay ninguna cuenta aquí para este inicio de sesión con SSO. Ponte en contacto con la administración de tu hogar.",
@@ -1328,7 +1330,8 @@
     "localCalendarEdit": "Editar calendario",
     "localCalendarNew": "Nuevo calendario",
     "manageSubscriptionsLink": "Suscripciones y sincronización",
-    "cancelled": "Cancelado"
+    "cancelled": "Cancelado",
+    "errorSeriesChanged": "La serie acaba de cambiarse en otro lugar. Vuelve a guardar."
   },
   "colorPicker": {
     "gray": "Gris",
@@ -1351,7 +1354,8 @@
     "transferUndone": "Eliminado de la lista de la compra.",
     "transferSkipped": "{{count}} ya estaban en ella.",
     "transferSkipped_one": "{{count}} ya estaba en ella.",
-    "transferAllPresent": "Todos los ingredientes ya están en la lista."
+    "transferAllPresent": "Todos los ingredientes ya están en la lista.",
+    "errorTransferTooLarge": "Son demasiados ingredientes a la vez. Como máximo se pueden pasar, y deshacer, {{limit}} juntos."
   },
   "newLabel": {
     "tasks": "Tarea",
@@ -2521,6 +2525,7 @@
     "birthdaySuggestSameDate": "¿Vincular con {{name}}? Mismo cumpleaños, otro nombre.",
     "linkedToBirthday": "Vinculado al cumpleaños.",
     "birthdayHint": "También aparece en el calendario mediante la importación de cumpleaños.",
+    "birthdayLinkedHint": "Viene del módulo Cumpleaños y se cambia allí.",
     "phonePlaceholder": "+34 …",
     "phonePreview": "Vista previa: {{value}}",
     "phoneImplausible": "Este número parece incompleto - se guardará igualmente.",
@@ -6068,6 +6073,11 @@
     "memberSsoOnlyLabel": "Solo inicio de sesión con SSO",
     "memberSsoOnlyHint": "La cuenta no recibe contraseña. El miembro solo puede iniciar sesión con SSO.",
     "memberSsoOnlyEditHint": "Con el interruptor activado, la cuenta pierde su contraseña y solo entra mediante SSO. Para desactivarlo hay que establecer una contraseña nueva.",
+    "memberHomeAssistantUserIdLabel": "ID de usuario de Home Assistant",
+    "memberHomeAssistantUserIdHint": "Vincula esta cuenta a un usuario de Home Assistant para que el inicio de sesión con Home Assistant la encuentre. El ID está en Home Assistant en Ajustes > Personas > Usuarios (modo avanzado). Déjalo vacío para quitar el vínculo.",
+    "memberHomeAssistantUserIdInvalid": "Un ID de usuario de Home Assistant tiene exactamente 32 caracteres: dígitos y las letras de la a a la f.",
+    "memberHomeAssistantUserIdTaken": "Este usuario de Home Assistant ya está vinculado a otro miembro.",
+    "memberHomeAssistantUnlinkNoPassword": "Esta cuenta no tiene contraseña, así que no se puede quitar su usuario de Home Assistant. Establece primero una contraseña.",
     "healthPreventionNotifyCaregiversLabel": "Avisar a mis cuidadores",
     "healthPreventionNotifyCaregiversHint": "Quien te cuida ya ve lo que está pendiente al abrir la app. Esta opción además le envía una notificación push con tu nombre - desactivada por defecto, ya que el permiso de cuidado por sí solo no implica notificaciones.",
     "healthPreventionNotifyCaregiversSaved": "Ajuste de notificaciones guardado.",
@@ -6317,7 +6327,8 @@
     "remoteErrorAuthFailed": "El servidor rechazó el inicio de sesión. Comprueba el nombre de usuario y la contraseña.",
     "remoteErrorStatus": "El servidor respondió con el estado {{status}}.",
     "remoteErrorUnreachable": "No se puede acceder al servidor. Comprueba la dirección y si el servidor está en marcha.",
-    "remoteErrorFailed": "La solicitud al servidor ha fallado."
+    "remoteErrorFailed": "La solicitud al servidor ha fallado.",
+    "caldavErrorAccountChanged": "La cuenta acaba de cambiarse en otro lugar. Vuelve a guardar."
   },
   "subscriptions": {
     "tabLabel": "Suscripciones",

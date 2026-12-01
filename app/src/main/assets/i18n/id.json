@@ -70,6 +70,7 @@
     "errorRestoreInProgress": "Cadangan sedang dipulihkan saat ini. Perubahan Anda tidak disimpan, coba lagi dalam satu menit.",
     "errorTimeout": "Koneksi terlalu lama. Silakan coba lagi.",
     "errorRateLimited": "Terlalu banyak permintaan saat ini. Tunggu sebentar, lalu coba lagi.",
+    "errorTooLarge": "Berkas terlalu besar untuk server. Jika Yuvomi berjalan di balik reverse proxy, batas unggah proxy tersebut harus setidaknya setinggi batas Yuvomi.",
     "requiredFields": "Harap isi semua bidang wajib.",
     "invalidInput": "Masukan tidak valid.",
     "errorOfflineMutation": "Perubahan tidak dapat dilakukan saat offline. Harap sambungkan kembali.",
@@ -183,6 +184,7 @@
     "hidePassword": "Sembunyikan kata sandi",
     "version": "v{{version}}",
     "loginWithSso": "Masuk dengan SSO",
+    "loginWithHomeAssistant": "Masuk dengan Home Assistant",
     "orDivider": "atau",
     "ssoError": "Masuk SSO gagal. Silakan coba lagi.",
     "ssoNoAccount": "Belum ada akun di sini untuk masuk SSO ini. Silakan hubungi administrator rumah tangga Anda.",
@@ -1328,7 +1330,8 @@
     "localCalendarEdit": "Edit kalender",
     "localCalendarNew": "Kalender baru",
     "manageSubscriptionsLink": "Langganan dan sinkronisasi",
-    "cancelled": "Dibatalkan"
+    "cancelled": "Dibatalkan",
+    "errorSeriesChanged": "Seri baru saja diubah di tempat lain. Silakan simpan lagi."
   },
   "colorPicker": {
     "gray": "Abu-abu",
@@ -1351,7 +1354,8 @@
     "transferUndone": "Dihapus dari daftar belanja.",
     "transferSkipped": "{{count}} sudah ada di sana.",
     "transferSkipped_one": "{{count}} sudah ada di sana.",
-    "transferAllPresent": "Semua bahan sudah ada di daftar."
+    "transferAllPresent": "Semua bahan sudah ada di daftar.",
+    "errorTransferTooLarge": "Itu terlalu banyak bahan sekaligus. Paling banyak {{limit}} bahan dapat dipindahkan, dan dibatalkan, bersamaan."
   },
   "newLabel": {
     "tasks": "Tugas",
@@ -2522,6 +2526,7 @@
     "birthdaySuggestSameDate": "Tautkan dengan {{name}}? Ulang tahun sama, nama berbeda.",
     "linkedToBirthday": "Ditautkan ke ulang tahun.",
     "birthdayHint": "Juga muncul di kalender lewat impor ulang tahun.",
+    "birthdayLinkedHint": "Berasal dari modul Ulang Tahun dan diubah di sana.",
     "phonePlaceholder": "+62 …",
     "phonePreview": "Pratinjau: {{value}}",
     "phoneImplausible": "Nomor ini tampak tidak lengkap - tetap akan disimpan.",
@@ -6068,6 +6073,11 @@
     "memberSsoOnlyLabel": "Hanya masuk dengan SSO",
     "memberSsoOnlyHint": "Akun tidak mendapatkan kata sandi. Anggota hanya dapat masuk melalui SSO.",
     "memberSsoOnlyEditHint": "Jika sakelar aktif, akun kehilangan kata sandinya dan hanya masuk melalui SSO. Untuk mematikannya, kata sandi baru harus ditetapkan.",
+    "memberHomeAssistantUserIdLabel": "ID pengguna Home Assistant",
+    "memberHomeAssistantUserIdHint": "Menautkan akun ini ke pengguna Home Assistant agar masuk dengan Home Assistant dapat menemukannya. ID ada di Home Assistant pada Pengaturan > Orang > Pengguna (mode lanjutan). Kosongkan untuk menghapus tautan.",
+    "memberHomeAssistantUserIdInvalid": "ID pengguna Home Assistant terdiri dari tepat 32 karakter: angka dan huruf a sampai f.",
+    "memberHomeAssistantUserIdTaken": "Pengguna Home Assistant ini sudah ditautkan ke anggota lain.",
+    "memberHomeAssistantUnlinkNoPassword": "Akun ini tidak memiliki kata sandi, jadi pengguna Home Assistant-nya tidak dapat dihapus. Atur kata sandi terlebih dahulu.",
     "healthPreventionNotifyCaregiversLabel": "Beri tahu pengasuh",
     "healthPreventionNotifyCaregiversHint": "Pengasuh sudah bisa melihat apa yang jatuh tempo saat membuka aplikasi. Mengaktifkan ini juga mengirim notifikasi push dengan nama Anda - nonaktif secara default, karena akses pengasuhan saja tidak berarti notifikasi.",
     "healthPreventionNotifyCaregiversSaved": "Pengaturan notifikasi disimpan.",
@@ -6317,7 +6327,8 @@
     "remoteErrorAuthFailed": "Server menolak proses masuk. Periksa nama pengguna dan kata sandi.",
     "remoteErrorStatus": "Server menjawab dengan status {{status}}.",
     "remoteErrorUnreachable": "Server tidak dapat dijangkau. Periksa alamat dan apakah server sedang berjalan.",
-    "remoteErrorFailed": "Permintaan ke server gagal."
+    "remoteErrorFailed": "Permintaan ke server gagal.",
+    "caldavErrorAccountChanged": "Akun baru saja diubah di tempat lain. Silakan simpan lagi."
   },
   "subscriptions": {
     "tabLabel": "Langganan",
