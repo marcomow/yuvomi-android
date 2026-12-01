@@ -114,7 +114,7 @@ and approve pull requests*.
 ### Moving the pin by hand
 
 ```bash
-./upstream/sync.sh 2.94.0     # or no argument to re-sync the current pin
+./upstream/sync.sh 2.97.0     # or no argument to re-sync the current pin
 git diff --stat
 cat upstream/.sync-report.md
 ```
@@ -163,7 +163,8 @@ that version on, instead of moving the minimum: the "About" person of a document
 `DocumentRules.SUBJECT_SINCE`, DOCS-R35) is not asked on a 2.83.0 server. The same holds for
 Shopping's "Last purchased" line (2.86.0, `ShoppingLogic.PRICE_HISTORY_SINCE`, SHOP-R40) and the
 late completion decay switch in Rewards settings (2.86.0, `RewardsRules.LATE_DECAY_SINCE`,
-REW-R27).
+REW-R27). Contacts sends several contacts in one request (bulk delete, vCard import) only from
+2.97.0 on (`ContactsRules.BATCH_SINCE`, CONT-R25); older servers get one request per contact.
 
 Independently of the version, a `404` or `405` on an operation from `operations-used.txt` marks
 that feature as unavailable for this session instead of retrying, as upstream's `MODULES.md`

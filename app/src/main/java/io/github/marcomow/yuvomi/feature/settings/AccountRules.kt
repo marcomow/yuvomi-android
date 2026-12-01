@@ -18,6 +18,9 @@ object AccountRules {
     )
     const val COLOR_DEFAULT = "#0891B2"
 
+    /** `#RRGGBB`: the only colour 2.95.0 takes. A stored colour of another shape is not sent back, so the server keeps it. */
+    fun isHexColor(value: String?): Boolean = value != null && Regex("^#[0-9A-Fa-f]{6}$").matches(value)
+
     /** `passwordProblems`: field (`current`, `next`, `confirm`) to message key. */
     fun passwordProblems(current: String, next: String, confirm: String): Map<String, String> = buildMap {
         if (current.isEmpty()) put("current", "common.required")

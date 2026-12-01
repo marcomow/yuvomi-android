@@ -8,6 +8,7 @@ import io.github.marcomow.yuvomi.feature.birthdays.BirthdaysOperation
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -172,6 +173,28 @@ class ContactsApi(private val client: YuvomiClient) {
     suspend fun delete(id: Int) {
         client.call(ContactsOperation.CONTACT_DELETE, mapOf("id" to id))
     }
+
+    /**
+     * `DELETE /contacts` (2.97.0): up to [ContactsRules.DELETE_BATCH] ids in one request. Answers
+     * the ids the server kept, the contacts of household members; an id already gone is no error.
+     */
+    suspend fun deleteMany(ids: List<Int>): List<Int> {
+        val data = client.call(ContactsOperation.CONTACTS_DELETE, body = buildJsonObject { put("ids", JsonArray(ids.map { JsonPrimitive(it) })) })
+        return ((data as? JsonObject)?.get("data") as? JsonObject)?.get("kept")
+            ?.let { ApiJson.decodeFromJsonElement(ListSerializer(Int.serializer()), it) } ?: emptyList()
+    }
+
+    /** One entry `POST /contacts/import` refused, by its place in the request. */
+    @Serializable
+    data class ImportFailure(val index: Int, val error: String? = null, val reason: String? = null)
+
+    @Serializable
+    data class ImportResult(val created: List<Contact> = emptyList(), val failed: List<ImportFailure> = emptyList())
+
+    /** `POST /contacts/import` (2.97.0): up to [ContactsRules.IMPORT_BATCH] contacts in one request. */
+    suspend fun importMany(contacts: List<JsonObject>, idempotencyKey: String): ImportResult =
+        client.call(ContactsOperation.CONTACTS_IMPORT, body = buildJsonObject { put("contacts", JsonArray(contacts)) }, idempotencyKey = idempotencyKey)
+            .decodeData(ImportResult.serializer())
 
     /** The vCard 3.0 text the server builds (`text/vcard`, not JSON). */
     suspend fun vcard(id: Int): ByteArray = client.bytes(ContactsOperation.CONTACT_VCARD.path(mapOf("id" to id)))

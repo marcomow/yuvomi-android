@@ -612,8 +612,9 @@ class ShoppingViewModel(private val container: AppContainer, requestedList: Int?
             }
             val api = api ?: return@launch
             try {
-                val answer = api.deleteChecked(listId, ids.toList())
-                if (answer.deleted == checked.size) feed.acknowledge(answer.listChange)
+                // SHOP-R41 (2.95.0): at most 1000 ids per request; a longer list goes in several.
+                val answers = ids.chunked(ShoppingLogic.CHECKED_DELETE_MAX).map { api.deleteChecked(listId, it) }
+                if (answers.sumOf { it.deleted ?: 0 } == checked.size) feed.acknowledge(answers.last().listChange)
                 ids.forEach { pendingRemovals[it]?.confirmedAt = loadSeq }
             } catch (e: ApiProblem) {
                 ids.forEach { pendingRemovals.remove(it) }

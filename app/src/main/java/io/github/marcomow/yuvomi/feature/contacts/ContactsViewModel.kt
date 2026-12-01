@@ -241,17 +241,38 @@ class ContactsViewModel(private val container: AppContainer, private val host: C
         var lastError: Throwable? = null
         val failed = mutableListOf<VCard.Parsed>()
         val created = mutableListOf<Contact>()
-        for (card in cards) {
-            try {
-                val category = ContactsRules.resolveCategory(card.categories, categories, strings) ?: ContactsRules.FALLBACK_CATEGORY
-                val contact = api.create(ContactsRules.importBody(card, category), YuvomiClient.newIdempotencyKey())
-                created += contact
-                imported++
-                if (!contact.birthday.isNullOrBlank()) withBirthday++
-                lastName = contact.name
-            } catch (e: ApiProblem) {
-                failed += card
-                lastError = e
+        fun bodyOf(card: VCard.Parsed): JsonObject =
+            ContactsRules.importBody(card, ContactsRules.resolveCategory(card.categories, categories, strings) ?: ContactsRules.FALLBACK_CATEGORY)
+        fun took(contact: Contact) {
+            created += contact
+            imported++
+            if (!contact.birthday.isNullOrBlank()) withBirthday++
+            lastName = contact.name
+        }
+        if (host.batches && cards.size > 1) {
+            // CONT-R25: up to 200 per request, one after the other; a refused entry can be retried.
+            val bodies = cards.map(::bodyOf)
+            for (range in ContactsRules.importBatches(bodies)) {
+                try {
+                    val result = api.importMany(bodies.slice(range), YuvomiClient.newIdempotencyKey())
+                    result.created.forEach(::took)
+                    for (f in result.failed) {
+                        cards.getOrNull(range.first + f.index)?.let { failed += it }
+                        lastError = ApiProblem.Http(400, f.reason, f.error)
+                    }
+                } catch (e: ApiProblem) {
+                    failed += cards.slice(range)
+                    lastError = e
+                }
+            }
+        } else {
+            for (card in cards) {
+                try {
+                    took(api.create(bodyOf(card), YuvomiClient.newIdempotencyKey()))
+                } catch (e: ApiProblem) {
+                    failed += card
+                    lastError = e
+                }
             }
         }
         if (created.isNotEmpty()) {
