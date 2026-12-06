@@ -204,4 +204,19 @@ class SettingsLogicTest {
         assertFalse(SettingsRegistry.leavesOf("personal", member).any { it.id == SettingsRegistry.APP_UPDATES })
         assertTrue(SettingsRegistry.leavesOf("personal", release).any { it.id == SettingsRegistry.APP_UPDATES })
     }
+
+    @Test fun `an API token expires at the end of its day, sent with an offset`() {
+        // 2.95.0 refuses a date and time without an offset; the settings page sends an instant.
+        assertEquals("2027-01-31T22:59:59Z", AdminRules.tokenExpiry("2027-01-31", java.time.ZoneId.of("Europe/Berlin")))
+        assertEquals("2027-01-31T23:59:59Z", AdminRules.tokenExpiry(" 2027-01-31 ", java.time.ZoneOffset.UTC))
+        assertEquals(null, AdminRules.tokenExpiry("2027-02-30", java.time.ZoneOffset.UTC))
+        assertEquals(null, AdminRules.tokenExpiry("soon", java.time.ZoneOffset.UTC))
+    }
+
+    @Test fun `only a hex colour is sent with a profile`() {
+        // 2.95.0 takes `#RRGGBB` only; a colour stored in another shape stays out of the request.
+        assertEquals(true, AccountRules.isHexColor("#0891B2"))
+        assertEquals(true, AccountRules.isHexColor(AccountRules.COLOR_DEFAULT))
+        for (bad in listOf("red", "", "#FFF", "#0891B2FF", null)) assertEquals(false, AccountRules.isHexColor(bad))
+    }
 }

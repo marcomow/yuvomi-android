@@ -3,6 +3,8 @@
 # (ContractFilesTest); the weekly sync report checks every line.
 GET /api/v1/contacts
 POST /api/v1/contacts
+DELETE /api/v1/contacts
+POST /api/v1/contacts/import
 GET /api/v1/contacts/meta
 GET /api/v1/contacts/categories
 POST /api/v1/contacts/categories

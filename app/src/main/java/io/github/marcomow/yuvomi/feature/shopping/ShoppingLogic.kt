@@ -271,6 +271,9 @@ object ShoppingLogic {
     /** The first upstream release that records purchases (SHOP-R40). */
     const val PRICE_HISTORY_SINCE = "2.86.0"
 
+    /** `maxItems` of `ids` at `DELETE /shopping/{listId}/items/checked` (2.95.0, SHOP-R41). */
+    const val CHECKED_DELETE_MAX = 1000
+
     /** `lastPurchasedLine` / `lastPurchasedLineNoStore` of the item sheets (SHOP-R40); null without a price. */
     fun lastPurchaseLine(p: Purchase, currency: String, locale: Locale, date: (String) -> String?, strings: Strings): String? {
         val price = formatCents(p.priceCents ?: return null, currency, locale)

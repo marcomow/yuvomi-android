@@ -260,7 +260,7 @@ private fun MemberDialog(ctx: SectionContext, member: JsonObject?, ssoAvailable:
                 val body = buildJsonObject {
                     put("username", username.trim())
                     put("display_name", name.trim())
-                    put("avatar_color", color)
+                    if (AccountRules.isHexColor(color)) put("avatar_color", color)
                     put("family_role", role)
                     put("system_admin", admin)
                     if (phone.isBlank()) put("phone", JsonNull) else put("phone", phone.trim())

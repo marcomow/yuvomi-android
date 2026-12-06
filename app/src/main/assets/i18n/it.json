@@ -70,6 +70,7 @@
     "errorRestoreInProgress": "È in corso il ripristino di un backup. La modifica non è stata salvata, riprova tra un minuto.",
     "errorTimeout": "La connessione ha impiegato troppo tempo. Riprova.",
     "errorRateLimited": "Troppe richieste in questo momento. Attendi un attimo, poi riprova.",
+    "errorTooLarge": "Il file è troppo grande per il server. Se Yuvomi funziona dietro un reverse proxy, il suo limite di caricamento deve essere almeno pari a quello di Yuvomi.",
     "requiredFields": "Compila tutti i campi obbligatori.",
     "invalidInput": "Input non valido.",
     "errorOfflineMutation": "Le modifiche non sono possibili offline. Riconnettiti.",
@@ -183,6 +184,7 @@
     "hidePassword": "Nascondi password",
     "version": "v{{version}}",
     "loginWithSso": "Accedi con SSO",
+    "loginWithHomeAssistant": "Accedi con Home Assistant",
     "orDivider": "o",
     "ssoError": "Accesso SSO non riuscito. Riprova.",
     "ssoNoAccount": "Non esiste ancora un account qui per questo accesso SSO. Contatta l'amministratore della tua famiglia.",
@@ -1328,7 +1330,8 @@
     "localCalendarEdit": "Modifica calendario",
     "localCalendarNew": "Nuovo calendario",
     "manageSubscriptionsLink": "Abbonamenti e sincronizzazione",
-    "cancelled": "Annullato"
+    "cancelled": "Annullato",
+    "errorSeriesChanged": "La serie è appena stata modificata altrove. Salva di nuovo."
   },
   "colorPicker": {
     "gray": "Grigio",
@@ -1351,7 +1354,8 @@
     "transferUndone": "Rimosso dalla lista della spesa.",
     "transferSkipped": "{{count}} erano già presenti.",
     "transferSkipped_one": "{{count}} era già presente.",
-    "transferAllPresent": "Tutti gli ingredienti sono già nella lista."
+    "transferAllPresent": "Tutti gli ingredienti sono già nella lista.",
+    "errorTransferTooLarge": "Sono troppi ingredienti in una volta. Se ne possono trasferire, e annullare, al massimo {{limit}} insieme."
   },
   "newLabel": {
     "tasks": "Compito",
@@ -2521,6 +2525,7 @@
     "birthdaySuggestSameDate": "Collegare a {{name}}? Stesso compleanno, nome diverso.",
     "linkedToBirthday": "Collegato al compleanno.",
     "birthdayHint": "Compare anche nel calendario tramite l’importazione dei compleanni.",
+    "birthdayLinkedHint": "Proviene dal modulo Compleanni e si modifica lì.",
     "phonePlaceholder": "+39 …",
     "phonePreview": "Anteprima: {{value}}",
     "phoneImplausible": "Questo numero sembra incompleto - verrà comunque salvato.",
@@ -6068,6 +6073,11 @@
     "memberSsoOnlyLabel": "Solo accesso con SSO",
     "memberSsoOnlyHint": "L'account non riceve alcuna password. Il membro può accedere solo tramite SSO.",
     "memberSsoOnlyEditHint": "Con l'interruttore attivo l'account perde la sua password ed entra solo tramite SSO. Per disattivarlo occorre impostare una nuova password.",
+    "memberHomeAssistantUserIdLabel": "ID utente Home Assistant",
+    "memberHomeAssistantUserIdHint": "Collega questo account a un utente di Home Assistant, così l'accesso con Home Assistant lo trova. L'ID si trova in Home Assistant in Impostazioni > Persone > Utenti (modalità avanzata). Lascia vuoto per rimuovere il collegamento.",
+    "memberHomeAssistantUserIdInvalid": "Un ID utente di Home Assistant ha esattamente 32 caratteri: cifre e le lettere dalla a alla f.",
+    "memberHomeAssistantUserIdTaken": "Questo utente di Home Assistant è già collegato a un altro membro.",
+    "memberHomeAssistantUnlinkNoPassword": "Questo account non ha una password, quindi il suo utente di Home Assistant non può essere rimosso. Imposta prima una password.",
     "healthPreventionNotifyCaregiversLabel": "Avvisa chi si prende cura di me",
     "healthPreventionNotifyCaregiversHint": "Chi si prende cura di te vede già cosa è in scadenza aprendo l'app. Questa opzione gli invia anche una notifica push con il tuo nome - disattivata per impostazione predefinita, perché l'autorizzazione di assistenza da sola non implica una notifica.",
     "healthPreventionNotifyCaregiversSaved": "Impostazione delle notifiche salvata.",
@@ -6317,7 +6327,8 @@
     "remoteErrorAuthFailed": "Il server ha rifiutato l’accesso. Controlla nome utente e password.",
     "remoteErrorStatus": "Il server ha risposto con lo stato {{status}}.",
     "remoteErrorUnreachable": "Il server non è raggiungibile. Controlla l’indirizzo e che il server sia in funzione.",
-    "remoteErrorFailed": "La richiesta al server non è riuscita."
+    "remoteErrorFailed": "La richiesta al server non è riuscita.",
+    "caldavErrorAccountChanged": "L’account è appena stato modificato altrove. Salva di nuovo."
   },
   "subscriptions": {
     "tabLabel": "Abbonamenti",

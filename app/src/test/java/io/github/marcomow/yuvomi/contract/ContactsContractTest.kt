@@ -189,4 +189,31 @@ class ContactsContractTest : ContractTestBase() {
         }
         expectHttp(404, "birthdays_birthday_not_found") { api.linkBirthday(Int.MAX_VALUE, dated.id) }
     }
+
+    /** CONT-A15 (2.97.0): `POST /contacts/import` and `DELETE /contacts`, several contacts per request. */
+    @Test fun `CONT-A15 several contacts are imported and deleted in one request each`() = runBlocking {
+        val (_, api) = alex()
+        val a = unique("BatchA")
+        val b = unique("BatchB")
+        val cards = VCard.parseAll(
+            "BEGIN:VCARD\nVERSION:3.0\nFN:$a Contract\nN:Contract;$a;;;\nTEL:+1 555 0100\nEND:VCARD\n" +
+                "BEGIN:VCARD\nVERSION:3.0\nFN:$b Contract\nN:Contract;$b;;;\nBDAY:1980-07-04\nEND:VCARD\n",
+        )
+        assertEquals(2, cards.size)
+        val bodies = cards.map { ContactsRules.importBody(it, "misc") }
+        val bad = JsonObject(bodies[0] + ("category" to kotlinx.serialization.json.JsonPrimitive("no_such_category_" + System.nanoTime())))
+        val result = api.importMany(bodies + bad, YuvomiClient.newIdempotencyKey())
+        try {
+            assertEquals(listOf("$a Contract", "$b Contract"), result.created.map { it.name })
+            assertEquals("1980-07-04", result.created[1].birthday)
+            // The refused entry is named by its place in the request, with the reason of the single create.
+            assertEquals(listOf(2), result.failed.map { it.index })
+            assertEquals("contacts_selected_category_not_found", result.failed.single().reason)
+        } finally {
+            // An id already gone is skipped; nothing is kept, none of these belongs to a member.
+            assertEquals(emptyList<Int>(), api.deleteMany(result.created.map { it.id } + Int.MAX_VALUE))
+        }
+        expectHttp(404, "contacts_contact_not_found") { api.get(result.created[0].id) }
+        expectHttp(404, "contacts_contact_not_found") { api.get(result.created[1].id) }
+    }
 }

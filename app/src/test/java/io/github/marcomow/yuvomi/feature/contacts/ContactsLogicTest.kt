@@ -302,4 +302,37 @@ class ContactsLogicTest {
         assertEquals(listOf("var(--color-success)", ""), ContactsApi.decodeColors(meta))
         assertTrue(ApiJson.parseToJsonElement(ContactsApi.encodeContacts(listOf(c))) is JsonObject)
     }
+
+    @Test fun `CONT-R24 a linked birthday is shown from Birthdays and not sent on save`() {
+        val linked = Contact(id = 7, name = "Emma", firstName = "Emma", birthdayId = 3, birthdayLinkDate = "2014-05-02")
+        assertEquals("2014-05-02" to false, ContactsRules.linkedBirthday(linked))
+        val body = ContactsRules.body(ContactsRules.draft(linked, "misc"), linked, nameTouched = false, emailsLocked = false, categoryKnown = true)
+        assertFalse("birthday" in body)
+        assertFalse("birthday_year_unknown" in body)
+
+        // A date of its own, no link, or a new contact: the form edits the date and sends it.
+        val own = linked.copy(birthday = "2014-05-02")
+        assertNull(ContactsRules.linkedBirthday(own))
+        assertTrue("birthday" in ContactsRules.body(ContactsRules.draft(own, "misc"), own, nameTouched = false, emailsLocked = false, categoryKnown = true))
+        assertNull(ContactsRules.linkedBirthday(Contact(id = 8, name = "Bo")))
+        assertNull(ContactsRules.linkedBirthday(null))
+        assertTrue("birthday" in ContactsRules.body(ContactDraft(firstName = "Bo"), original = null, nameTouched = false, emailsLocked = false, categoryKnown = true))
+    }
+
+    @Test fun `CONT-R25 batches hold at most 200 contacts and a megabyte, from 2_97_0 on`() {
+        assertFalse(ContactsRules.batches("2.96.0"))
+        assertTrue(ContactsRules.batches("2.97.0"))
+        assertTrue(ContactsRules.batches(null))
+
+        fun body(notes: String) = kotlinx.serialization.json.buildJsonObject { put("name", kotlinx.serialization.json.JsonPrimitive("A")); put("notes", kotlinx.serialization.json.JsonPrimitive(notes)) }
+        assertEquals(emptyList<IntRange>(), ContactsRules.importBatches(emptyList()))
+        assertEquals(listOf(0..199, 200..399, 400..400), ContactsRules.importBatches(List(401) { body("") }))
+        // Long notes: the byte limit cuts earlier, and every entry lands in exactly one request.
+        val heavy = List(5) { body("x".repeat(400_000)) }
+        val ranges = ContactsRules.importBatches(heavy)
+        assertEquals(listOf(0..1, 2..3, 4..4), ranges)
+        assertEquals(heavy.indices.toList(), ranges.flatMap { it.toList() })
+        // One entry above the limit still goes, alone.
+        assertEquals(listOf(0..0, 1..1), ContactsRules.importBatches(listOf(body("x".repeat(2_000_000)), body(""))))
+    }
 }

@@ -1,6 +1,6 @@
 # Spec: Shopping
 
-Status: implemented · Upstream checked: 2.94.0 · Decisions: ADR 0003, 0006, 0007, 0011, 0015
+Status: implemented · Upstream checked: 2.97.0 · Decisions: ADR 0003, 0006, 0007, 0011, 0015
 
 ## Purpose
 
@@ -225,6 +225,7 @@ Error reasons mapped (`friendly-error.js`): `shopping_list_not_found`, `shopping
   purchase, show `shopping.lastPurchasedLine` (price, shop, date) or `lastPurchasedLineNoStore`;
   the editor then opens its details. A failure only leaves the line out. Not asked on servers
   before 2.86.0. Recording purchases is the server's job when an item is ticked or cleared.
+- **SHOP-R41** (2.95.0) Clearing the checked items sends at most 1000 `ids` per `DELETE /shopping/{listId}/items/checked` (`maxItems`); a longer list goes in several requests.
 
 ## Acceptance criteria
 
