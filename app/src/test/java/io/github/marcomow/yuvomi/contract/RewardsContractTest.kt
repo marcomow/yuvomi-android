@@ -189,11 +189,14 @@ class RewardsContractTest : ContractTestBase() {
         assertTrue(leo.money().accounts.none { it.id == emmaId })
         assertTrue(emma.money().candidates.isEmpty())
 
+        // The seed dates this month's allowance at 07:00 UTC on the 1st, which lies in the future on
+        // that morning and then sorts before anything booked now: the two bookings are told by their ids.
+        val before = alex.moneyLedger(emmaId, 20).maxOfOrNull { it.id } ?: 0
         alex.book(emmaId, "credit", "0.05", unique("Found coins"), YuvomiClient.newIdempotencyKey())
         assertEquals(account.balanceMinor + 5, alex.money().accounts.first { it.id == emmaId }.balanceMinor)
         alex.book(emmaId, "debit", "0.05", null, YuvomiClient.newIdempotencyKey())
         assertEquals(account.balanceMinor, alex.money().accounts.first { it.id == emmaId }.balanceMinor)
-        val entries = alex.moneyLedger(emmaId, 2)
+        val entries = alex.moneyLedger(emmaId, 20).filter { it.id > before }
         assertEquals(listOf(-5L, 5L), entries.map { it.delta })
         assertTrue(entries.all { it.minorUnit == 2 && it.currency == "EUR" })
         assertTrue(leo.moneyLedger(emmaId, 5).isEmpty())

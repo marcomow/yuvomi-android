@@ -71,6 +71,7 @@
     "errorRestoreInProgress": "Právě se obnovuje záloha. Vaše změna nebyla uložena, zkuste to znovu za minutu.",
     "errorTimeout": "Připojení trvalo příliš dlouho. Zkuste to prosím znovu.",
     "errorRateLimited": "Právě přichází příliš mnoho požadavků. Chvíli počkejte a zkuste to znovu.",
+    "errorTooLarge": "Soubor je pro server příliš velký. Pokud Yuvomi běží za reverzní proxy, musí být její limit pro nahrávání alespoň tak vysoký jako limit Yuvomi.",
     "requiredFields": "Vyplňte prosím všechna povinná pole.",
     "invalidInput": "Neplatný vstup.",
     "errorOfflineMutation": "Změny nejsou offline možné. Připojte se prosím znovu.",
@@ -191,6 +192,7 @@
     "hidePassword": "Skrýt heslo",
     "version": "v{{version}}",
     "loginWithSso": "Přihlásit se přes SSO",
+    "loginWithHomeAssistant": "Přihlásit se přes Home Assistant",
     "orDivider": "nebo",
     "ssoError": "Přihlášení přes SSO selhalo. Zkuste to prosím znovu.",
     "ssoNoAccount": "Pro toto přihlášení přes SSO zde zatím není žádný účet. Obraťte se na správce vaší domácnosti.",
@@ -1402,7 +1404,8 @@
     "localCalendarEdit": "Upravit kalendář",
     "localCalendarNew": "Nový kalendář",
     "manageSubscriptionsLink": "Odběry a synchronizace",
-    "cancelled": "Zrušeno"
+    "cancelled": "Zrušeno",
+    "errorSeriesChanged": "Série byla právě změněna jinde. Uložte prosím znovu."
   },
   "colorPicker": {
     "gray": "Šedá",
@@ -1426,7 +1429,8 @@
     "transferSkipped_few": "{{count}} už na něm byly.",
     "transferSkipped": "{{count}} tam už bylo.",
     "transferSkipped_one": "{{count}} tam už byla.",
-    "transferAllPresent": "Všechny suroviny už na seznamu jsou."
+    "transferAllPresent": "Všechny suroviny už na seznamu jsou.",
+    "errorTransferTooLarge": "To je najednou příliš mnoho surovin. Najednou lze převést a zase vrátit nejvýše {{limit}}."
   },
   "newLabel": {
     "tasks": "Úkol",
@@ -2636,6 +2640,7 @@
     "birthdaySuggestSameDate": "Propojit s {{name}}? Stejné narozeniny, jiné jméno.",
     "linkedToBirthday": "Propojeno s narozeninami.",
     "birthdayHint": "Přes import narozenin se zobrazí i v kalendáři.",
+    "birthdayLinkedHint": "Pochází z modulu Narozeniny a mění se tam.",
     "phonePlaceholder": "+420 …",
     "phonePreview": "Náhled: {{value}}",
     "phoneImplausible": "Toto číslo vypadá neúplně - přesto bude uloženo.",
@@ -6231,6 +6236,11 @@
     "memberSsoOnlyLabel": "Pouze přihlášení přes SSO",
     "memberSsoOnlyHint": "Účet nedostane žádné heslo. Člen se může přihlásit pouze přes SSO.",
     "memberSsoOnlyEditHint": "Je-li přepínač zapnutý, účet ztratí své heslo a dostane se dovnitř jen přes SSO. K vypnutí je nutné nastavit nové heslo.",
+    "memberHomeAssistantUserIdLabel": "ID uživatele Home Assistant",
+    "memberHomeAssistantUserIdHint": "Propojí tento účet s uživatelem Home Assistant, aby ho přihlášení přes Home Assistant našlo. ID najdete v Home Assistant v Nastavení > Lidé > Uživatelé (rozšířený režim). Ponechte prázdné pro zrušení propojení.",
+    "memberHomeAssistantUserIdInvalid": "ID uživatele Home Assistant má přesně 32 znaků: číslice a písmena a až f.",
+    "memberHomeAssistantUserIdTaken": "Tento uživatel Home Assistant je již propojen s jiným členem.",
+    "memberHomeAssistantUnlinkNoPassword": "Tento účet nemá heslo, proto nelze jeho uživatele Home Assistant odebrat. Nejprve nastavte heslo.",
     "healthPreventionNotifyCaregiversLabel": "Upozornit pečovatele",
     "healthPreventionNotifyCaregiversHint": "Pečovatel už při otevření aplikace vidí, co je splatné. Tímto mu navíc pošlete push upozornění s vaším jménem - ve výchozím stavu vypnuto, protože oprávnění k péči samo o sobě upozornění neznamená.",
     "healthPreventionNotifyCaregiversSaved": "Nastavení upozornění uloženo.",
@@ -6488,7 +6498,8 @@
     "remoteErrorAuthFailed": "Server odmítl přihlášení. Zkontrolujte uživatelské jméno a heslo.",
     "remoteErrorStatus": "Server odpověděl stavem {{status}}.",
     "remoteErrorUnreachable": "Server není dostupný. Zkontrolujte adresu a zda server běží.",
-    "remoteErrorFailed": "Požadavek na server selhal."
+    "remoteErrorFailed": "Požadavek na server selhal.",
+    "caldavErrorAccountChanged": "Účet byl právě změněn jinde. Uložte prosím znovu."
   },
   "subscriptions": {
     "tabLabel": "Předplatná",

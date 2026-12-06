@@ -133,7 +133,7 @@ private fun ProfileCard(ctx: SectionContext, user: JsonObject, me: JsonObject) {
             val result = ctx.vm.attempt { api ->
                 api.call(SettingsOperation.PROFILE_UPDATE, body = extra ?: buildJsonObject {
                     put("display_name", name.trim())
-                    put("avatar_color", color)
+                    if (AccountRules.isHexColor(color)) put("avatar_color", color)
                     if (picture != null) put("avatar_data", picture) else put("avatar_data", JsonNull)
                     if (phone.isBlank()) put("phone", JsonNull) else put("phone", phone.trim())
                     if (email.isBlank()) put("email", JsonNull) else put("email", email.trim())

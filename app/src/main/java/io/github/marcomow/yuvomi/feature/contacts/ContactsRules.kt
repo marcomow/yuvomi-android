@@ -138,6 +138,16 @@ object ContactsRules {
         else -> null
     }
 
+    /**
+     * `linkedBirthday` (2.97.0, CONT-R24): an edited contact without a date of its own shows the
+     * date of its linked Birthdays entry, read-only; saving then sends no birthday, so the
+     * entry keeps its date.
+     */
+    fun linkedBirthday(c: Contact?): Pair<String, Boolean>? =
+        if (c != null && c.birthday.isNullOrBlank() && c.birthdayId != null && !c.birthdayLinkDate.isNullOrBlank()) {
+            c.birthdayLinkDate to c.birthdayLinkYearUnknown
+        } else null
+
     /** What the birthday row offers (`birthdayRowAction`). */
     enum class BirthdayAction { SHOW, ADD }
 
@@ -221,8 +231,10 @@ object ContactsRules {
             if (!emailsLocked) put("email", emails.firstOrNull()?.second)
             put("address", orNull(draft.address))
             put("notes", orNull(draft.notes))
-            put("birthday", birth.date)
-            put("birthday_year_unknown", birth.date != null && birth.yearUnknown)
+            if (linkedBirthday(original) == null) {
+                put("birthday", birth.date)
+                put("birthday_year_unknown", birth.date != null && birth.yearUnknown)
+            }
             put("phones", entries(phones))
             if (!emailsLocked) put("emails", entries(emails))
             if (structured) {
@@ -270,6 +282,39 @@ object ContactsRules {
         val variants = nameVariants(card.name, card.firstName, card.lastName)
         if (variants.isEmpty()) return false
         return contacts.any { c -> nameVariants(c.name, c.firstName, c.lastName).any { it in variants } }
+    }
+
+    /** The first server with `DELETE /contacts` and `POST /contacts/import` (CONT-R25). */
+    const val BATCH_SINCE = "2.97.0"
+
+    /** `CONTACT_DELETE_BATCH`, `CONTACT_IMPORT_BATCH` and `CONTACT_IMPORT_BYTES`: the limits of one request. */
+    const val DELETE_BATCH = 500
+    const val IMPORT_BATCH = 200
+    const val IMPORT_BYTES = 1024 * 1024
+
+    fun batches(serverVersion: String?): Boolean =
+        (io.github.marcomow.yuvomi.core.session.VersionGate.compare(serverVersion, BATCH_SINCE) ?: 0) >= 0
+
+    /**
+     * `importBatches`: the bodies in requests of at most [IMPORT_BATCH] entries and
+     * [IMPORT_BYTES] bytes of JSON, as index ranges into [bodies]; one oversized entry goes alone.
+     */
+    fun importBatches(bodies: List<JsonObject>): List<IntRange> {
+        val out = mutableListOf<IntRange>()
+        var start = 0
+        var bytes = 0
+        bodies.forEachIndexed { i, body ->
+            val size = body.toString().toByteArray(Charsets.UTF_8).size + 1
+            val count = i - start
+            if (count > 0 && (count >= IMPORT_BATCH || bytes + size > IMPORT_BYTES - 64)) {
+                out += start until i
+                start = i
+                bytes = 0
+            }
+            bytes += size
+        }
+        if (start < bodies.size) out += start until bodies.size
+        return out
     }
 
     /** `resolveVCardCategory`: the first category whose key or label the CATEGORIES value contains. */
