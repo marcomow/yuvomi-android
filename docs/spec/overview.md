@@ -1,6 +1,6 @@
 # Spec: Overview
 
-Status: ready for implementation · Upstream checked: 2.97.0 · Decisions: ADR 0002, 0006, 0007,
+Status: ready for implementation · Upstream checked: 2.99.0 · Decisions: ADR 0002, 0006, 0007,
 0010
 
 ## Purpose
@@ -152,6 +152,7 @@ tile's saved `options`; translating those is a follow-up (OVERVIEW-R15).
   is the generic tile (OVERVIEW-R12).
 
 - **OVERVIEW-R18** The phone arrangement (2.85.0, #2109): when `dashboard_widgets_phone` in
+- **OVERVIEW-R19** (2.98.0, #1591) The family tile shows the availability a member shares (`familyStatuses`: available, busy, do not disturb, away, with its note) on that member's row instead of the open tasks while it has not expired; the app checks `expires_at` itself. Read-only: setting your own status stays in the browser. Absent on older servers.
   `/preferences` is a list, the overview takes its tile order and visibility from it, while
   size and options follow `dashboard_widgets` (`mergePhoneDisplayCfg`); `null` follows the
   desktop arrangement. Arranging the phone tiles stays in the web app.
@@ -187,6 +188,7 @@ tile's saved `options`; translating those is a follow-up (OVERVIEW-R15).
 | OVERVIEW-A13 | Given a document row in "Key dates" when it is tapped then the documents viewer route `documents?open=<id>` opens. | ui |
 | OVERVIEW-A10 | Given the calendar tile when an appointment is tapped then the browser opens `<server>/calendar?open=<id>`. | ui |
 | OVERVIEW-A14 | Given a phone arrangement with the calendar first and shopping hidden then the overview orders and hides tiles by it, with the desktop's sizes; without one it follows the desktop. | unit |
+| OVERVIEW-A15 | Given `familyStatuses` then the family tile carries each member's status, active until `expires_at`; an unknown state or an unreadable expiry is none. | unit |
 
 ## Strings
 

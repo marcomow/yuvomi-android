@@ -1,6 +1,6 @@
 # Spec: Tasks
 
-Status: ready for implementation · Upstream checked: 2.97.0 · Decisions: ADR 0003, 0006, 0007,
+Status: ready for implementation · Upstream checked: 2.99.0 · Decisions: ADR 0003, 0006, 0007,
 0010
 
 ## Purpose
@@ -260,6 +260,7 @@ Error `reason` values the app maps to messages: `tasks_task_not_found` (404), `t
   app never predicts the next member itself. Setting or editing a rotation stays in the web app;
   the editor never sends the rotation fields, so an edit leaves it untouched.
 - **TASKS-R44** `assigned_users` lists the primary assignee first (#2569). When an edit changes
+- **TASKS-R45** (2.99.0, #2687) A task row shows a bell next to the recurrence mark while `has_reminder` is true: a reminder of the reader will notify for it. A done or archived task has none (`TaskSeries.showsReminderBell`). Absent on older servers, so no bell.
   the people, `assigned_to` starts with the current primary while they stay assigned, and the
   others follow by id.
 
@@ -288,6 +289,7 @@ Error `reason` values the app maps to messages: `tasks_task_not_found` (404), `t
 | TASKS-A19 | Given upstream's `repeatsElsewhere` cases (no rule, a weekly rule, monthly on the 31st, `BYMONTHDAY=-1`, 29 February, `UNTIL` with and without a time, a subtask) then the port answers the same. | unit |
 | TASKS-A20 | Given a rotating task then the detail names the member `rotation_next_user` names, the mode alone when that member is unknown, and no row with a pool of one or another mode. | unit |
 | TASKS-A21 | Given a task whose primary is Max when Kevin is added then `assigned_to` starts with Max; when Max is removed it is sorted by id. | unit |
+| TASKS-A22 | Given `has_reminder` then an open or in-progress task shows the bell and a done or archived one does not. | unit |
 
 ## Strings
 

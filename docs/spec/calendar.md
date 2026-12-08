@@ -1,6 +1,6 @@
 # Spec: Calendar
 
-Status: implemented · Upstream checked: 2.97.0 · Decisions: ADR 0003, 0006, 0007, 0011, 0015
+Status: implemented · Upstream checked: 2.99.0 · Decisions: ADR 0003, 0006, 0007, 0011, 0015
 
 ## Purpose
 
@@ -138,6 +138,8 @@ Also used from other enums: `Operation.PREFERENCES`, `Operation.TASKS_LIST` (wit
 | CAL-R28 | Errors show upstream's sentences (`calendar.*`, `common.*`), never the server's text. | `errorSentence`, `CASE_MESSAGES` | done |
 | CAL-R29 | Saving a whole series that is not a local one with its times untouched keeps the series start, and so a reminder row whose lead time, read against `reminder_anchor_start`, still lands on a stored instant keeps that instant instead of moving onto the opened occurrence; a new or changed row counts from the opened start as before (2.84.0). | `reminderTimesFromRows` (`untouched`), `saveEvent` | done |
 | CAL-R30 | An event the provider cancelled (`provider_status` `CANCELLED`, 2.86.0, #2499) stays in the calendar, struck through and marked "Cancelled" (`calendar.cancelled`) in the agenda, the time grid, the all-day chips and the detail. Leaving it out of reminders, the overview and countdowns is the server's job. | `isProviderCancelled` in pages/calendar.js | done |
+| CAL-R31 | Deleting a local calendar that holds events asks what happens to them (2.99.0, #2570): the number of events, then "Move them to" with every other calendar (the default one preselected) or "Delete the events too", `calendar.localCalendarDeleteIcloudHint` when the default calendar uploads to iCloud, and `calendar.localCalendarDeleteExportNote`. The choice goes as `{ mode: "move", target_calendar_id }` or `{ mode: "delete" }` with `DELETE /calendar/calendars/{id}`; `calendar_move_target_same` has its sentence. Without events, with no other calendar, and on servers before 2.99.0 (`CalendarRules.DELETE_CHOICE_SINCE`) it stays the plain confirmation, and the events move to the default calendar. | `localCalendarDeleteChoice()` in `public/pages/calendar/local-calendars.ts` | done |
+| CAL-R32 | An event row in the agenda and the day lists shows a bell before the title while `has_reminder` is true (2.99.0, #2687): a reminder of the reader will notify for this occurrence. The month and week grids leave it out. Absent on older servers, so no bell. | `reminderIcon()` in `public/pages/calendar/dates.ts` | done |
 
 **Not built** (each small): the per-type filter under the waste layer, uploading a new
 attachment from the form (removing one works; adding one stays in the browser), the schedule
@@ -186,6 +188,8 @@ Yuvomi.
 | CAL-A34 | An image attachment's preview is readable through the session; remove clears it. | contract | written |
 | CAL-A35 | Given an external series opened at an occurrence with untouched times then an unchanged reminder keeps its stored instant and a new one counts from the opened start. | unit | passing |
 | CAL-A36 | Given `provider_status` `CANCELLED` then the event is marked cancelled; `TENTATIVE` or none is not. | unit | passing |
+| CAL-A37 | Given a 2.99.0 server then deleting a calendar with `mode: delete` removes its events, with `mode: move` and a target moves them there, and its own id as target is `calendar_move_target_same`. | contract | written, runs in CI |
+| CAL-A38 | The delete choice builds its body, offers every other calendar with the default preselected, and is offered from 2.99.0 on. | unit | passing |
 
 ## Strings
 

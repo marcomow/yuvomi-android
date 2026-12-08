@@ -32,6 +32,7 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Work
@@ -247,6 +248,11 @@ fun EventRow(ev: CalendarEvent, day: LocalDate, text: CalendarText, s: CalendarS
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (CalendarIcons.shown(ev.icon)) {
                         Icon(CalendarIcons.glyph(ev.icon), null, Modifier.size(16.dp), tint = tone)
+                        Spacer(Modifier.width(4.dp))
+                    }
+                    if (ev.hasReminder) {
+                        // CAL-R32 (2.99.0): a bell before the title while a reminder of the reader will notify.
+                        Icon(Icons.Outlined.Notifications, t("reminders.sectionTitle"), Modifier.size(14.dp), tint = Yuvomi.colors.textSecondary)
                         Spacer(Modifier.width(4.dp))
                     }
                     if (!ev.recurrenceRule.isNullOrEmpty() || ev.seriesId != null) {

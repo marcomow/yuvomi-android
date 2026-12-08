@@ -20,6 +20,7 @@ import androidx.compose.material.icons.outlined.AttachFile
 import androidx.compose.material.icons.outlined.ChecklistRtl
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.PriorityHigh
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.VisibilityOff
@@ -124,6 +125,8 @@ fun TaskRow(
                 task.documentCount?.takeIf { it > 0 }?.let { Meta(Icons.Outlined.AttachFile, it.toString()) }
                 if (task.isRecurring) Meta(Icons.Outlined.Repeat, null, t("tasks.recurring"))
                 else if (TaskSeries.repeatsElsewhere(task)) Meta(Icons.Outlined.Repeat, null, t("tasks.foreignSeries"))
+                // TASKS-R45 (2.99.0): a bell while a reminder of the reader will notify; never on a done or archived task.
+                if (TaskSeries.showsReminderBell(task)) Meta(Icons.Outlined.Notifications, null, t("reminders.sectionTitle"))
                 if (task.locked) Meta(Icons.Outlined.Lock, null, t("tasks.lockedBadge"))
                 when (task.visibility) {
                     "private" -> Meta(Icons.Outlined.VisibilityOff, null, t("common.visibility.private"))

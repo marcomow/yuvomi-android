@@ -140,6 +140,29 @@ object CalendarRules {
         return assignees.any { it.toString() in filter.people }
     }
 
+    /** The first server that takes a choice with `DELETE /calendar/calendars/{id}` (CAL-R31). */
+    const val DELETE_CHOICE_SINCE = "2.99.0"
+
+    fun deleteChoices(serverVersion: String?): Boolean =
+        (io.github.marcomow.yuvomi.core.session.VersionGate.compare(serverVersion, DELETE_CHOICE_SINCE) ?: 0) >= 0
+
+    /**
+     * `LocalCalendarDeleteChoice` (#2570): the events of a deleted calendar go with it
+     * ([deleteEvents]) or move to [target], the default calendar when null.
+     */
+    data class DeleteChoice(val deleteEvents: Boolean, val target: Int? = null) {
+        fun body(): kotlinx.serialization.json.JsonObject = kotlinx.serialization.json.buildJsonObject {
+            put("mode", kotlinx.serialization.json.JsonPrimitive(if (deleteEvents) "delete" else "move"))
+            if (!deleteEvents && target != null) put("target_calendar_id", kotlinx.serialization.json.JsonPrimitive(target))
+        }
+    }
+
+    /** The calendars the events can move to, and the one preselected: the default, else the first. */
+    fun moveTargets(calendars: List<LocalCalendar>, deleted: LocalCalendar): Pair<List<LocalCalendar>, LocalCalendar?> {
+        val others = calendars.filter { it.id != deleted.id }
+        return others to (others.firstOrNull { it.isDefault } ?: others.firstOrNull())
+    }
+
     /** `eventsOnDay()` filter: layer, source and people. */
     fun shows(ev: CalendarEvent, filter: CalendarFilter, me: Int?): Boolean {
         if (ev.isBirthday && !filter.layerBirthdays) return false

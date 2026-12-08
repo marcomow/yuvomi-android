@@ -56,4 +56,7 @@ object TaskSeries {
         val next = task.rotationNextUser ?: return ""
         return members.firstOrNull { it.id == next }?.displayName.orEmpty()
     }
+
+    /** `reminderBell` (2.99.0, TASKS-R45): the reader's reminder will notify; a done or archived task has none. */
+    fun showsReminderBell(task: Task): Boolean = task.hasReminder && task.status != "done" && task.status != "archived"
 }

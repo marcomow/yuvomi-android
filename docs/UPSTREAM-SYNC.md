@@ -114,7 +114,7 @@ and approve pull requests*.
 ### Moving the pin by hand
 
 ```bash
-./upstream/sync.sh 2.97.0     # or no argument to re-sync the current pin
+./upstream/sync.sh 2.99.0     # or no argument to re-sync the current pin
 git diff --stat
 cat upstream/.sync-report.md
 ```
@@ -164,7 +164,9 @@ that version on, instead of moving the minimum: the "About" person of a document
 Shopping's "Last purchased" line (2.86.0, `ShoppingLogic.PRICE_HISTORY_SINCE`, SHOP-R40) and the
 late completion decay switch in Rewards settings (2.86.0, `RewardsRules.LATE_DECAY_SINCE`,
 REW-R27). Contacts sends several contacts in one request (bulk delete, vCard import) only from
-2.97.0 on (`ContactsRules.BATCH_SINCE`, CONT-R25); older servers get one request per contact.
+2.97.0 on (`ContactsRules.BATCH_SINCE`, CONT-R25); older servers get one request per contact. The choice
+between moving and deleting the events of a deleted calendar is offered from 2.99.0 on
+(`CalendarRules.DELETE_CHOICE_SINCE`, CAL-R31).
 
 Independently of the version, a `404` or `405` on an operation from `operations-used.txt` marks
 that feature as unavailable for this session instead of retrying, as upstream's `MODULES.md`

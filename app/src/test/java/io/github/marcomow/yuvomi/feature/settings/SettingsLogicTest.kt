@@ -126,7 +126,9 @@ class SettingsLogicTest {
         assertEquals("EUR - Euro", RegionRules.currencyLabel("EUR", Locale.ENGLISH))
         assertEquals("UTC", RegionRules.zones().first())
         assertTrue("Europe/Berlin" in RegionRules.zones())
-        assertEquals(61, RegionRules.CURRENCIES.size)
+        // 2.99.0 added the Serbian dinar.
+        assertEquals(62, RegionRules.CURRENCIES.size)
+        assertTrue("RSD" in RegionRules.CURRENCIES)
     }
 
     // ── Module options (SET-A8) ──

@@ -35,6 +35,8 @@ data class Task(
     val points: Int = 0,
     val visibility: String = "all",
     val locked: FlexBool = false,
+    /** A reminder of the reader will notify for this task (2.99.0; absent on older servers). */
+    @SerialName("has_reminder") val hasReminder: FlexBool = false,
     @SerialName("is_recurring") val isRecurring: FlexBool = false,
     @SerialName("recurrence_rule") val recurrenceRule: String? = null,
     @SerialName("recurrence_from_completion") val recurrenceFromCompletion: FlexBool = false,

@@ -5,6 +5,7 @@ import io.github.marcomow.yuvomi.core.api.YuvomiClient
 import io.github.marcomow.yuvomi.feature.calendar.CalendarApi
 import io.github.marcomow.yuvomi.feature.calendar.CalendarDates
 import io.github.marcomow.yuvomi.feature.calendar.CalendarEvent
+import io.github.marcomow.yuvomi.feature.calendar.CalendarRules
 import io.github.marcomow.yuvomi.feature.calendar.EventForm
 import io.github.marcomow.yuvomi.feature.calendar.RecurrenceScope
 import io.github.marcomow.yuvomi.feature.tasks.RRule
@@ -303,6 +304,28 @@ class CalendarContractTest : ContractTestBase() {
             alex.cleanup(ev.id)
         } finally {
             runCatching { alex.api.deleteCalendar(created.id) }
+        }
+    }
+
+    /** CAL-A37 (2.99.0): a deleted calendar's events go with it, or move to a chosen calendar. */
+    @Test fun `CAL-A37 deleting a calendar deletes its events or moves them`() = runBlocking {
+        val alex = member("alex")
+        val gone = alex.api.createCalendar(unique("Gone"), "#16A34A", YuvomiClient.newIdempotencyKey())
+        val moved = alex.api.createCalendar(unique("Moved"), "#EF4444", YuvomiClient.newIdempotencyKey())
+        val target = alex.api.createCalendar(unique("Target"), "#2563EB", YuvomiClient.newIdempotencyKey())
+        var kept: Int? = null
+        try {
+            val deleted = alex.api.create(form(unique("Goes too")).copy(localCalendarId = gone.id).body(null, true), YuvomiClient.newIdempotencyKey())
+            val stays = alex.api.create(form(unique("Moves")).copy(localCalendarId = moved.id).body(null, true), YuvomiClient.newIdempotencyKey())
+            kept = stays.id
+            alex.api.deleteCalendar(gone.id, CalendarRules.DeleteChoice(deleteEvents = true).body())
+            expectHttp(404) { alex.api.event(deleted.id) }
+            expectHttp(400, "calendar_move_target_same") { alex.api.deleteCalendar(moved.id, CalendarRules.DeleteChoice(deleteEvents = false, target = moved.id).body()) }
+            alex.api.deleteCalendar(moved.id, CalendarRules.DeleteChoice(deleteEvents = false, target = target.id).body())
+            assertEquals(target.id, alex.api.event(stays.id).localCalendarId)
+        } finally {
+            kept?.let { runCatching { alex.cleanup(it) } }
+            listOf(gone, moved, target).forEach { runCatching { alex.api.deleteCalendar(it.id) } }
         }
     }
 

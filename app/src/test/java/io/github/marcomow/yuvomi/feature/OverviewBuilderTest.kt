@@ -11,6 +11,7 @@ import io.github.marcomow.yuvomi.feature.overview.OverviewBuilder
 import io.github.marcomow.yuvomi.feature.overview.Tile
 import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -163,5 +164,22 @@ class OverviewBuilderTest {
         assertEquals("Fri", KeyDates.meta(passport.copy(personName = null), "Fri", "4 days"))
         assertEquals(0, KeyDates.more(null, 3))
         assertEquals(2, KeyDates.more(7, 7))
+    }
+
+    @Test fun `OVERVIEW-R19 the family tile carries shared availability, active until it expires`() {
+        val with = JsonObject(
+            dashboard + ("familyStatuses" to ApiJson.parseToJsonElement(
+                """[{"user_id": 1, "state": "busy", "note": "School run", "expires_at": "2026-11-01T18:00:00Z", "updated_at": "2026-11-01T12:00:00Z"}]""",
+            )),
+        )
+        val status = (build(dash = with).tiles.first { it.id == "family" } as Tile.Family).statuses.getValue(1)
+        assertEquals("busy", status.state)
+        assertEquals("School run", status.note)
+        assertTrue(status.activeAt(java.time.Instant.parse("2026-11-01T17:59:59Z")))
+        assertFalse(status.activeAt(java.time.Instant.parse("2026-11-01T18:00:00Z")))
+        // An unknown state or an unreadable expiry is no status; an older server sends none at all.
+        assertFalse(status.copy(state = "sleeping").activeAt(java.time.Instant.parse("2026-11-01T13:00:00Z")))
+        assertFalse(status.copy(expiresAt = "tonight").activeAt(java.time.Instant.parse("2026-11-01T13:00:00Z")))
+        assertTrue((build().tiles.first { it.id == "family" } as Tile.Family).statuses.isEmpty())
     }
 }

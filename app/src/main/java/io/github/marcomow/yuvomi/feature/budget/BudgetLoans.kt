@@ -575,6 +575,6 @@ internal val CURRENCIES: List<String> = listOf(
     "AED", "ARS", "AUD", "BBD", "BOB", "BRL", "BSD", "BYN", "BZD", "CAD", "CHF", "CLP",
     "CNY", "COP", "CRC", "CUP", "CZK", "DKK", "DOP", "EUR", "GBP", "GTQ", "GYD",
     "HKD", "HNL", "HTG", "HUF", "IDR", "ILS", "INR", "IRR", "JMD", "JPY", "KRW", "KZT", "MOP",
-    "MXN", "MYR", "NIO", "NOK", "NZD", "PAB", "PEN", "PHP", "PLN", "PYG", "RUB", "SAR",
+    "MXN", "MYR", "NIO", "NOK", "NZD", "PAB", "PEN", "PHP", "PLN", "PYG", "RSD", "RUB", "SAR",
     "SEK", "SGD", "SRD", "TRY", "TTD", "TWD", "UAH", "USD", "UYU", "VES", "VND", "XCD", "ZAR",
 )

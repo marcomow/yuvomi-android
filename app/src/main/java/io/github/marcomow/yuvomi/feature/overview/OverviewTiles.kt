@@ -195,7 +195,20 @@ fun TileView(
                         ListItem(
                             headlineContent = { Text(member.displayName) },
                             supportingContent = {
-                                Text(if (open > 0) t("dashboard.memberOpenTasks", "count" to open) else t("dashboard.familyDayCalm"))
+                                // OVERVIEW-R19 (2.98.0): a shared availability stands on the row while it is active.
+                                val status = tile.statuses[member.id]?.takeIf { it.activeAt(java.time.Instant.now()) }
+                                if (status != null) {
+                                    val note = status.note?.trim().orEmpty()
+                                    val label = when (status.state) {
+                                        "busy" -> t("dashboard.availState_busy")
+                                        "do_not_disturb" -> t("dashboard.availState_do_not_disturb")
+                                        "away" -> t("dashboard.availState_away")
+                                        else -> t("dashboard.availState_available")
+                                    }
+                                    Text(if (note.isEmpty()) label else "$label · $note")
+                                } else {
+                                    Text(if (open > 0) t("dashboard.memberOpenTasks", "count" to open) else t("dashboard.familyDayCalm"))
+                                }
                             },
                             leadingContent = { MemberAvatar(member.displayName, member.avatarColor, member.avatarData) },
                             modifier = Modifier.clickable { openTasks(member.id) },

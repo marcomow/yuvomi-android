@@ -459,9 +459,9 @@ class CalendarStore(
         return calendarWrite { api.reorderCalendars(order) }
     }
 
-    suspend fun deleteCalendar(calendar: LocalCalendar): String? = calendarWrite {
+    suspend fun deleteCalendar(calendar: LocalCalendar, choice: CalendarRules.DeleteChoice? = null): String? = calendarWrite {
         try {
-            api.deleteCalendar(calendar.id)
+            api.deleteCalendar(calendar.id, choice?.body())
         } catch (e: ApiProblem) {
             // Already deleted by someone else: what the member wanted (#1909).
             if (!CalendarErrors.isGone(e, CalendarErrors.CALENDAR_GONE)) throw e
