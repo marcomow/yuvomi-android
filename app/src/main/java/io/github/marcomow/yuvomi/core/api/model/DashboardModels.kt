@@ -50,6 +50,26 @@ data class DashBirthday(
     @SerialName("next_date") val nextDate: String? = null,
 )
 
+/**
+ * `familyStatuses` of the dashboard (2.98.0): the availability a member shares until [expiresAt],
+ * an ISO-8601 UTC timestamp. Absent on older servers.
+ */
+@Serializable
+data class FamilyStatus(
+    @SerialName("user_id") val userId: Int,
+    val state: String = "",
+    val note: String? = null,
+    @SerialName("expires_at") val expiresAt: String? = null,
+) {
+    /** One of the four states, and not expired at [now] (the status clears itself). */
+    fun activeAt(now: java.time.Instant): Boolean =
+        state in STATES && runCatching { java.time.Instant.parse(expiresAt).isAfter(now) }.getOrDefault(false)
+
+    companion object {
+        val STATES = setOf("available", "busy", "do_not_disturb", "away")
+    }
+}
+
 @Serializable
 data class MemberOpenTasks(
     @SerialName("user_id") val userId: Int,

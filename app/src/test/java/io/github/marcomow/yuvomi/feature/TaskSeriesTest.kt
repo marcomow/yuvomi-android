@@ -62,4 +62,12 @@ class TaskSeriesTest {
         assertEquals(listOf(5, 1, 2), sent(setOf(5, 2, 1)))
         assertEquals(listOf(1, 2), sent(setOf(2, 1)))
     }
+
+    @Test fun `TASKS-R45 the bell shows for an open task with a reminder of the reader`() {
+        assertTrue(TaskSeries.showsReminderBell(Task(1, hasReminder = true)))
+        assertTrue(TaskSeries.showsReminderBell(Task(1, hasReminder = true, status = "in_progress")))
+        assertFalse(TaskSeries.showsReminderBell(Task(1)))
+        assertFalse(TaskSeries.showsReminderBell(Task(1, hasReminder = true, status = "done")))
+        assertFalse(TaskSeries.showsReminderBell(Task(1, hasReminder = true, status = "archived")))
+    }
 }

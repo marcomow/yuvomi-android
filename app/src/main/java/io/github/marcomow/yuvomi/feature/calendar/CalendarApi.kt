@@ -115,8 +115,9 @@ class CalendarApi(val client: YuvomiClient) {
         client.call(CalendarOperation.CALENDARS_REORDER, body = buildJsonObject { put("order", JsonArray(order.map { JsonPrimitive(it) })) })
     }
 
-    suspend fun deleteCalendar(id: Int) {
-        client.call(CalendarOperation.CALENDAR_DELETE, mapOf("id" to id))
+    /** [body] from 2.99.0: `{ mode, target_calendar_id }`; none moves the events to the default calendar. */
+    suspend fun deleteCalendar(id: Int, body: JsonObject? = null) {
+        client.call(CalendarOperation.CALENDAR_DELETE, mapOf("id" to id), body = body)
     }
 
     suspend fun enableFeed(id: Int) {

@@ -299,4 +299,22 @@ class CalendarLogicTest {
         assertFalse(CalendarRules.isProviderCancelled(ev("TENTATIVE")))
         assertFalse(CalendarRules.isProviderCancelled(ev(null)))
     }
+
+    @Test fun `CAL-R31 deleting a calendar moves its events or deletes them, from 2_99_0 on`() {
+        assertFalse(CalendarRules.deleteChoices("2.98.0"))
+        assertTrue(CalendarRules.deleteChoices("2.99.0"))
+        assertTrue(CalendarRules.deleteChoices(null))
+
+        assertEquals("""{"mode":"delete"}""", CalendarRules.DeleteChoice(deleteEvents = true, target = 3).body().toString())
+        assertEquals("""{"mode":"move","target_calendar_id":3}""", CalendarRules.DeleteChoice(deleteEvents = false, target = 3).body().toString())
+        assertEquals("""{"mode":"move"}""", CalendarRules.DeleteChoice(deleteEvents = false).body().toString())
+
+        // The events can move to every other calendar; the default one is preselected, else the first.
+        val work = LocalCalendar(2, "Work")
+        val home = LocalCalendar(5, "Home", isDefault = true)
+        val kids = LocalCalendar(7, "Kids")
+        assertEquals(listOf(home, kids) to home, CalendarRules.moveTargets(listOf(work, home, kids), work))
+        assertEquals(listOf(work, kids) to work, CalendarRules.moveTargets(listOf(work, home, kids), home))
+        assertEquals(emptyList<LocalCalendar>() to null, CalendarRules.moveTargets(listOf(work), work))
+    }
 }

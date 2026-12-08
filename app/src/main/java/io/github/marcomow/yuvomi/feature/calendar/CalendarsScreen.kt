@@ -43,6 +43,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -190,13 +191,22 @@ fun CalendarsScreen(back: () -> Unit) {
     }
     confirmDelete?.let { cal ->
         val icloud = s.calendars.any { it.isDefault && it.uploadsToIcloud }
-        ConfirmDialog(
-            strings.t("calendar.localCalendarDeleteConfirm", "name" to cal.name),
-            t(if (icloud) "calendar.localCalendarDeleteDetailIcloud" else "calendar.localCalendarDeleteDetail"),
-            t("common.delete"),
-        ) { ok ->
-            confirmDelete = null
-            if (ok) run("calendar.localCalendarDeleted") { store.deleteCalendar(cal) }
+        val (targets, preselected) = CalendarRules.moveTargets(s.calendars, cal)
+        if (cal.eventCount > 0 && targets.isNotEmpty() && CalendarRules.deleteChoices(shell.session.serverVersion)) {
+            // CAL-R31: with events, a real choice between moving them and deleting them too.
+            DeleteChoiceDialog(cal, targets, preselected, icloud, dismiss = { confirmDelete = null }) { choice ->
+                confirmDelete = null
+                run("calendar.localCalendarDeleted") { store.deleteCalendar(cal, choice) }
+            }
+        } else {
+            ConfirmDialog(
+                strings.t("calendar.localCalendarDeleteConfirm", "name" to cal.name),
+                t(if (icloud) "calendar.localCalendarDeleteDetailIcloud" else "calendar.localCalendarDeleteDetail"),
+                t("common.delete"),
+            ) { ok ->
+                confirmDelete = null
+                if (ok) run("calendar.localCalendarDeleted") { store.deleteCalendar(cal) }
+            }
         }
     }
     confirmFeedOff?.let { cal ->
@@ -205,6 +215,53 @@ fun CalendarsScreen(back: () -> Unit) {
             if (ok) run(null) { store.setFeed(cal, false) }
         }
     }
+}
+
+/** `localCalendarDeleteChoice()` (#2570): the number of events, then move them (where to) or delete them too. */
+@Composable
+private fun DeleteChoiceDialog(
+    calendar: LocalCalendar,
+    targets: List<LocalCalendar>,
+    preselected: LocalCalendar?,
+    icloud: Boolean,
+    dismiss: () -> Unit,
+    confirm: (CalendarRules.DeleteChoice) -> Unit,
+) {
+    val strings = LocalStrings.current
+    var deleteEvents by remember { mutableStateOf(false) }
+    var target by remember { mutableStateOf(preselected) }
+    var picking by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = dismiss,
+        title = { Text(strings.t("calendar.localCalendarDeleteConfirm", "name" to calendar.name)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(strings.t("calendar.localCalendarEventCount", "count" to calendar.eventCount))
+                Row(Modifier.fillMaxWidth().clickable { deleteEvents = false }, verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected = !deleteEvents, onClick = { deleteEvents = false })
+                    Text(t("calendar.localCalendarDeleteMoveLabel"))
+                }
+                Box(Modifier.padding(start = 48.dp)) {
+                    OutlinedButton(onClick = { picking = true }, enabled = !deleteEvents) { Text(target?.name.orEmpty()) }
+                    DropdownMenu(expanded = picking, onDismissRequest = { picking = false }) {
+                        targets.forEach { option ->
+                            DropdownMenuItem(text = { Text(option.name) }, onClick = { target = option; picking = false })
+                        }
+                    }
+                }
+                Row(Modifier.fillMaxWidth().clickable { deleteEvents = true }, verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected = deleteEvents, onClick = { deleteEvents = true })
+                    Text(t("calendar.localCalendarDeleteEventsLabel"))
+                }
+                if (icloud) Text(t("calendar.localCalendarDeleteIcloudHint"), style = MaterialTheme.typography.bodySmall, color = Yuvomi.colors.textSecondary)
+                Text(t("calendar.localCalendarDeleteExportNote"), style = MaterialTheme.typography.bodySmall, color = Yuvomi.colors.textSecondary)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { confirm(CalendarRules.DeleteChoice(deleteEvents, target?.id)) }) { Text(t("common.delete"), color = Yuvomi.colors.danger) }
+        },
+        dismissButton = { TextButton(onClick = dismiss) { Text(t("common.cancel")) } },
+    )
 }
 
 /** `localCalendarSheet()`: name and colour, from the family tones. */

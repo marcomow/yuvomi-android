@@ -69,6 +69,8 @@ data class CalendarEvent(
     // Recurrence metadata (`recurrenceMetadata()`).
     @SerialName("series_id") val seriesId: Int? = null,
     @SerialName("recurrence_id") val recurrenceId: String? = null,
+    /** A reminder of the reader will notify for this occurrence (2.99.0; absent on older servers). */
+    @SerialName("has_reminder") val hasReminder: FlexBool = false,
     @SerialName("is_recurring_instance") val isRecurringInstance: FlexBool = false,
     @SerialName("is_series_start") val isSeriesStart: FlexBool = false,
     @SerialName("is_occurrence_override") val isOccurrenceOverride: FlexBool = false,

@@ -1,6 +1,6 @@
 # Spec: Waste
 
-Status: built · Upstream checked: 2.97.0 · Decisions: ADR 0003, 0006, 0007, 0011, 0015
+Status: built · Upstream checked: 2.99.0 · Decisions: ADR 0003, 0006, 0007, 0011, 0015
 
 ## Purpose
 

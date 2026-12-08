@@ -5,6 +5,7 @@ import io.github.marcomow.yuvomi.core.api.model.DashBirthday
 import io.github.marcomow.yuvomi.core.api.model.DashCountdown
 import io.github.marcomow.yuvomi.core.api.model.DashEvent
 import io.github.marcomow.yuvomi.core.api.model.DashMeal
+import io.github.marcomow.yuvomi.core.api.model.FamilyStatus
 import io.github.marcomow.yuvomi.core.api.model.Member
 import io.github.marcomow.yuvomi.core.api.model.MemberOpenTasks
 import io.github.marcomow.yuvomi.core.api.model.Permissions
@@ -61,7 +62,8 @@ sealed interface Tile {
         override val id = "birthdays"
     }
 
-    data class Family(val members: List<Pair<Member, Int>>) : Tile {
+    /** [statuses]: the availability members share, by member (OVERVIEW-R19); the row checks its expiry. */
+    data class Family(val members: List<Pair<Member, Int>>, val statuses: Map<Int, FamilyStatus> = emptyMap()) : Tile {
         override val id = "family"
     }
 
@@ -189,7 +191,8 @@ object OverviewBuilder {
         }
         "family" -> d.list("users", Member.serializer())?.let { users ->
             val open = d.list("memberTodayTasks", MemberOpenTasks.serializer()).orEmpty().associate { it.userId to it.openCount }
-            Tile.Family(users.map { it to (open[it.id] ?: 0) })
+            val statuses = d.list("familyStatuses", FamilyStatus.serializer()).orEmpty().associateBy { it.userId }
+            Tile.Family(users.map { it to (open[it.id] ?: 0) }, statuses)
         }
         else -> null
     }
